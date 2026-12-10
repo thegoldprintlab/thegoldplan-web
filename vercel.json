@@ -55,8 +55,19 @@
       "destination": "/trading-plan-template.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|api/|sim-data/|.*\\.(?:js|css|map|json|gz|png|jpg|jpeg|svg|webp|ico|woff2?|txt|xml|webmanifest)$).*)",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }
