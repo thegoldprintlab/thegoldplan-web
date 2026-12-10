@@ -91,6 +91,10 @@ export default function SimChart({
   const seriesRef = useRef<AnySeries | null>(null)
   const indRef = useRef<Map<string, AnySeries>>(new Map())
   const renderedRef = useRef(-1)
+  /** Masa bar terakhir yang betul-betul dihantar ke siri utama. */
+  const lastTimeRef = useRef<number | null>(null)
+  /** Array `bars` yang siri ini sedang tunjuk — tukar array = mesti setData. */
+  const barsRef = useRef<Bar[] | null>(null)
   const kindRef = useRef(settings.kind)
   const colorsRef = useRef(colors)
   colorsRef.current = colors
@@ -228,6 +232,8 @@ export default function SimChart({
     }
     kindRef.current = settings.kind
     renderedRef.current = -1
+    lastTimeRef.current = null
+    barsRef.current = null
   }, [settings.kind, settings.followTheme, settings.upColor, settings.downColor, settings.showPriceLine, settings.showLastPrice])
 
   // ── warna/tema/tetapan ────────────────────────────────────────
@@ -282,20 +288,46 @@ export default function SimChart({
     if (cursor <= 0) {
       series.setData([])
       renderedRef.current = 0
+      lastTimeRef.current = null
+      barsRef.current = null
       return
     }
     if (settings.kind === 'line' || settings.kind === 'area') {
-      series.setData(visible.map((b) => ({ time: b.t as UTCTimestamp, value: b.c })) as never)
+      const data = visible.map((b) => ({ time: b.t as UTCTimestamp, value: b.c }))
+      series.setData(data as never)
       renderedRef.current = cursor
+      barsRef.current = bars
+      lastTimeRef.current = data.length ? Number(data[data.length - 1].time) : null
       return
     }
-    if (renderedRef.current === cursor - 1 && cursor <= bars.length) {
-      series.update(toCandle(bars[cursor - 1]))
-      renderedRef.current = cursor
-      return
+    const next = bars[cursor - 1]
+    // Chart v4 rejects updates whose time is older than its last bar. Data and
+    // cursor can change in separate React commits (month switch, session
+    // restore, calendar jump), so make setData the safe default and only append
+    // one candle when we know the series still holds this exact `bars` array
+    // and the new time is not older than what is drawn.
+    const canPush =
+      renderedRef.current === cursor - 1 &&
+      barsRef.current === bars &&
+      next != null &&
+      (lastTimeRef.current == null || next.t >= lastTimeRef.current)
+    if (canPush) {
+      try {
+        series.update(toCandle(next))
+        renderedRef.current = cursor
+        lastTimeRef.current = next.t
+        return
+      } catch {
+        // Pelan B: kalau siri masih simpan bar lain (restore sesi / tukar bulan),
+        // lukis semula penuh. Jangan biarkan ErrorBoundary tumbangkan halaman.
+        renderedRef.current = -1
+      }
     }
-    series.setData(visible.map(toCandle))
+    const data = visible.map(toCandle)
+    series.setData(data)
     renderedRef.current = cursor
+    barsRef.current = bars
+    lastTimeRef.current = data.length ? Number(data[data.length - 1].time) : null
     chartRef.current?.timeScale().scrollToRealTime()
   }, [visible, cursor, bars, settings.kind])
 
