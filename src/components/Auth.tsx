@@ -2,15 +2,11 @@ import { useState } from 'react'
 import { getSupabase } from '../lib/supabase'
 import { trackEvent } from '../lib/analytics'
 
-// Email verification is gated behind a flag because it only works once Supabase
-// Custom SMTP is configured. With the built-in mailer (~2 emails/hour) turning this
-// on would strand every new signup waiting for a link that never arrives.
-//
-//   false -> signup goes through /api/signup (created pre-confirmed, auto-login)
-//   true  -> native Supabase signUp, user must click the emailed confirmation link
-//
-// Flip VITE_REQUIRE_EMAIL_VERIFICATION=true in Vercel after SMTP is live.
-const REQUIRE_VERIFICATION = import.meta.env.VITE_REQUIRE_EMAIL_VERIFICATION === 'true'
+// Signup guna Supabase Auth asli — Custom SMTP kini HIDUP (smtp.gmail.com,
+// disahkan Dis 2026), jadi emel pengesahan sebenar dihantar dan had kadar
+// dinaikkan ke 30 emel/jam. Laluan interim /api/signup (cipta akaun
+// pra-sahkan di server) sudah DITUTUP: ia membenarkan pendaftaran tanpa
+// pengesahan emel sama sekali.
 
 const MIN_PASSWORD = 8
 
@@ -48,49 +44,23 @@ export default function Auth() {
       return
     }
 
-    if (REQUIRE_VERIFICATION) {
-      // Native flow — Supabase sends the confirmation email.
-      const { data, error } = await sb.auth.signUp({ email, password })
-      setBusy(false)
-      if (error) {
-        setMsg(error.message)
-        return
-      }
-      // Supabase returns 200 with an empty `identities` for an email that
-      // already exists, and sends NO email. Saying "we sent a link" there is a
-      // lie that leaves the user waiting forever — tell them to log in instead.
-      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        setMode('login')
-        setMsg('That email already has an account. Log in, or use "Lupa password?" if you never confirmed it.')
-        return
-      }
-      setSentTo(email)
+    // Signup asli Supabase — emel pengesahan dihantar oleh Custom SMTP.
+    const { data, error } = await sb.auth.signUp({ email, password })
+    setBusy(false)
+    if (error) {
+      setMsg(error.message)
       return
     }
-
-    // Interim flow — see api/signup.js for why this exists.
-    try {
-      const r = await fetch('/api/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      })
-      const body = await r.json().catch(() => ({}))
-
-      if (!r.ok) {
-        setBusy(false)
-        setMsg(body.error || 'Could not create the account. Please try again.')
-        return
-      }
-
-      const { error } = await sb.auth.signInWithPassword({ email, password })
-      setBusy(false)
-      if (error) setMsg('Account created. Please log in.')
-      else trackEvent('sign_up', { method: 'password' })
-    } catch {
-      setBusy(false)
-      setMsg('Network error. Please try again.')
+    // Supabase returns 200 with an empty `identities` for an email that
+    // already exists, and sends NO email. Saying "we sent a link" there is a
+    // lie that leaves the user waiting forever — tell them to log in instead.
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setMode('login')
+      setMsg('That email already has an account. Log in, or use "Lupa password?" if you never confirmed it.')
+      return
     }
+    setSentTo(email)
+    trackEvent('sign_up', { method: 'password' })
   }
 
   async function forgot() {
