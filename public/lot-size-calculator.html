@@ -88,14 +88,23 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;font-si
 .note{font-size:.83rem;color:var(--dim);margin-top:14px}
 .formula{background:#1b2130;border-radius:8px;padding:14px 16px;font-size:1.05rem;color:var(--fg);margin:16px 0;text-align:center}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/seo-theme.css">
+<script>(function(){try{var p=new URLSearchParams(location.search);var d=p.get('design')||localStorage.getItem('gp-design')||'gold';var t=p.get('theme')||localStorage.getItem('gp-theme');if(!t)t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-design',d);document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;}catch(e){}})()</script>
 </head>
 <body>
 <div class="wrap">
-<nav><b><a class="brand-home" href="/">The Gold Plan</a></b><a href="/">Home</a><a href="/pricing">Pricing</a>
-<a href="/xauusd-trading-journal">XAUUSD journal</a><a href="/mt5-trading-journal-import">MT5 import</a>
-<a href="/prop-firm-daily-loss-tracker">Daily loss tracker</a><a href="/pip-value-calculator">Pip value calculator</a>
-<a href="/xauusd-session-times">Session times</a>
-<a href="/trading-plan-template">Trading plan template</a>
+<nav class="gp-nav">
+<a class="gp-brand" href="/"><span class="gp-logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3 21 12 12 21 3 12 12 3Z" fill="currentColor"/><path d="M12 7 16.5 12 12 17 7.5 12 12 7Z" fill="var(--bg)"/></svg></span>The Gold Plan</a>
+<div class="gp-links">
+<a class="gp-link" href="/app/sim?demo=1">Simulator</a>
+<a class="gp-link" href="/lot-size-calculator">Lot calculator</a>
+<a class="gp-link" href="/pricing">Pricing</a>
+<a class="gp-link" href="/app?mode=login">Log in</a>
+<a class="gp-link gp-link-primary" href="/app?demo=1">Try demo</a>
+</div>
 </nav>
 <article>
 <h1>XAUUSD lot size calculator</h1>
@@ -241,10 +250,11 @@ behind it — then shows you which of the three is costing you money. The demo i
 with sample accounts, open, no login.</p>
 <a class="btn" href="/app?demo=1">Open the free demo</a>
 <a class="btn alt" href="/pricing">See pricing</a></div>
-<footer>The Gold Plan — a XAUUSD trading journal with a
-<a href="/lot-size-calculator">free lot size calculator</a>. Not signals, not a broker. We are
-not affiliated with any prop firm. <a href="/pricing">Pricing</a> ·
-<a href="/app?demo=1">Demo</a> · <a href="/privacy">Privacy</a></footer>
+<footer class="gp-footer">
+<div>The Gold Plan — XAUUSD M1 chart simulator &amp; trading journal. Not signals, not a broker, not affiliated with any prop firm. <a href="https://x.com/TheGoldPrintApp" target="_blank" rel="noopener noreferrer">@TheGoldPrintApp</a> · <a href="mailto:salam@arfasyrf.com">salam@arfasyrf.com</a></div>
+<div class="gp-footer-guides"><a href="/xauusd-trading-journal">XAUUSD journal</a> · <a href="/prop-firm-daily-loss-tracker">Daily loss tracker</a> · <a href="/mt5-trading-journal-import">MT5 import</a> · <a href="/trading-journal-vs-excel">Journal vs Excel</a> · <a href="/trading-journal-emotions">Emotions</a> · <a href="/lot-size-calculator">Lot size calculator</a> · <a href="/pip-value-calculator">Pip value calculator</a> · <a href="/xauusd-session-times">Session times</a> · <a href="/trading-plan-template">Trading plan template</a></div>
+<div><a href="/pricing">Pricing</a> · <a href="/app/sim?demo=1">Simulator</a> · <a href="/app?demo=1">Demo</a> · <a href="/help">Guide</a> · <a href="/privacy">Privacy</a></div>
+</footer>
 </div>
 <script>
 (function () {

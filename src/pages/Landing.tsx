@@ -1,9 +1,22 @@
 import { Link } from 'react-router-dom'
 import { CookieSettingsLink } from '../components/CookieBanner'
 import { ProofSection, StepsSection, FaqSection } from '../components/Proof'
+import ThemeSwitcher from '../components/ThemeSwitcher'
 import { trackEvent } from '../lib/analytics'
+import { useAppTheme } from '../lib/theme'
+
+const DESIGN_LABELS = {
+  gold: 'Gold',
+  linear: 'Linear',
+  mono: 'Mono',
+} as const
 
 export default function Landing() {
+  const { design, theme } = useAppTheme()
+  const simPreviewSrc = `/previews/simulator-${design}-${theme}.webp`
+  const dashPreviewSrc = `/previews/dashboard-${design}-${theme}.webp`
+  const themeTag = `${DESIGN_LABELS[design]} · ${theme === 'dark' ? 'Dark' : 'Light'}`
+
   return (
     <div className="landing">
       {/* ── Hero ─────────────────────────────────────────── */}
@@ -53,8 +66,8 @@ export default function Landing() {
           </h1>
           <p className="landing-sub">
             The Gold Plan combines a bar-by-bar XAUUSD M1 chart simulator with a prop-firm daily
-            loss kill switch and trading journal. Practise setups on real gold data, import MT5
-            trades, and catch the sessions and emotions costing you money — before the account does.
+            loss kill switch and trading journal. Start free with 25 trades and the latest M1 month
+            — no card required.
           </p>
           <div className="landing-hero-actions">
             <Link
@@ -66,10 +79,10 @@ export default function Landing() {
             </Link>
             <Link
               className="btn btn-lg"
-              to="/app?demo=1"
-              onClick={() => trackEvent('demo_open', { source: 'landing_hero' })}
+              to="/app?mode=signup"
+              onClick={() => trackEvent('free_signup_click', { source: 'landing_hero' })}
             >
-              Explore journal demo
+              Start free account
             </Link>
             <Link
               className="btn btn-ghost btn-lg"
@@ -104,23 +117,28 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── Product preview screenshots ──────────────────── */}
+      {/* ── Product preview screenshots (switches live with 3 themes) ── */}
       <section className="landing-section landing-showcase-section">
-        <div className="page-head">
+        <div className="page-head landing-showcase-head">
           <div>
             <h2>See the actual workspace before you pay</h2>
+            <p className="muted landing-showcase-sub">
+              Showing real app captures in <b>{themeTag}</b> — switch designs or light/dark to preview all 3 themes live.
+            </p>
           </div>
+          <ThemeSwitcher />
         </div>
         <div className="landing-showcase-grid">
           <figure className="panel landing-showcase-card">
             <Link
               to="/app/sim?demo=1"
               className="landing-showcase-frame"
-              onClick={() => trackEvent('simulator_open', { source: 'landing_preview_img' })}
+              onClick={() => trackEvent('simulator_open', { source: 'landing_preview_img', design, theme })}
             >
               <img
-                src="/previews/simulator-preview.png"
-                alt="XAUUSD M1 bar-by-bar chart simulator with trade ticket, drawing tools, and prop challenge bar"
+                key={simPreviewSrc}
+                src={simPreviewSrc}
+                alt={`XAUUSD M1 bar-by-bar chart simulator in ${themeTag} theme with trade ticket, drawing tools, and prop challenge bar`}
                 loading="eager"
               />
             </Link>
@@ -135,7 +153,7 @@ export default function Landing() {
               <Link
                 className="btn btn-sm"
                 to="/app/sim?demo=1"
-                onClick={() => trackEvent('simulator_open', { source: 'landing_preview_btn' })}
+                onClick={() => trackEvent('simulator_open', { source: 'landing_preview_btn', design, theme })}
               >
                 Launch simulator →
               </Link>
@@ -146,11 +164,12 @@ export default function Landing() {
             <Link
               to="/app?demo=1"
               className="landing-showcase-frame"
-              onClick={() => trackEvent('demo_open', { source: 'landing_preview_img' })}
+              onClick={() => trackEvent('demo_open', { source: 'landing_preview_img', design, theme })}
             >
               <img
-                src="/previews/dashboard-preview.png"
-                alt="The Gold Plan dashboard showing daily loss Kill Switch, equity curve, and Emotion Scoreboard"
+                key={dashPreviewSrc}
+                src={dashPreviewSrc}
+                alt={`The Gold Plan dashboard in ${themeTag} theme showing KPIs, daily equity curve, and Emotion vs Net P&L`}
                 loading="eager"
               />
             </Link>
@@ -165,7 +184,7 @@ export default function Landing() {
               <Link
                 className="btn btn-sm"
                 to="/app?demo=1"
-                onClick={() => trackEvent('demo_open', { source: 'landing_preview_btn' })}
+                onClick={() => trackEvent('demo_open', { source: 'landing_preview_btn', design, theme })}
               >
                 Open live demo →
               </Link>

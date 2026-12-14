@@ -1,0 +1,249 @@
+/* ============================================================
+   The Gold Plan — Shared theme bridge for static SEO & tool pages
+   Syncs all 9 public/*.html pages with the React app's 3 designs
+   (gold | linear | mono) x (light | dark) stored in localStorage.
+   ============================================================ */
+
+:root,
+[data-design='gold'][data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d0f14;
+  --fg: #e9ecf1;
+  --body-ink: #cdd4e0;
+  --dim: #9aa3b2;
+  --line: #232a36;
+  --acc: #c9a227;
+  --on-acc: #12140f;
+  --card: #141822;
+  --code-bg: #1b2130;
+  --soft-acc: rgba(201, 162, 39, 0.08);
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+[data-design='gold'][data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f2e9;
+  --fg: #211a10;
+  --body-ink: #554832;
+  --dim: #77664b;
+  --line: #e6ddc9;
+  --acc: #7d5617;
+  --on-acc: #fffdf8;
+  --card: #fffdf8;
+  --code-bg: #f4eee1;
+  --soft-acc: rgba(154, 107, 29, 0.09);
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+[data-design='linear'][data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #010102;
+  --fg: #f7f8f8;
+  --body-ink: #c9d0da;
+  --dim: #8a8f98;
+  --line: #22242a;
+  --acc: #5e6ad2;
+  --on-acc: #ffffff;
+  --card: #0e0f10;
+  --code-bg: #151618;
+  --soft-acc: rgba(94, 106, 210, 0.12);
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+[data-design='linear'][data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f7f8;
+  --fg: #18181b;
+  --body-ink: #3f3f46;
+  --dim: #71717a;
+  --line: #e5e5e8;
+  --acc: #4e59bd;
+  --on-acc: #ffffff;
+  --card: #ffffff;
+  --code-bg: #f3f3f5;
+  --soft-acc: rgba(94, 106, 210, 0.09);
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+[data-design='mono'][data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --fg: #fafafa;
+  --body-ink: #d4d4d4;
+  --dim: #a3a3a3;
+  --line: #262626;
+  --acc: #fafafa;
+  --on-acc: #000000;
+  --card: #0a0a0a;
+  --code-bg: #141414;
+  --soft-acc: rgba(250, 250, 250, 0.08);
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+[data-design='mono'][data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #0a0a0a;
+  --body-ink: #404040;
+  --dim: #737373;
+  --line: #e5e5e5;
+  --acc: #0a0a0a;
+  --on-acc: #ffffff;
+  --card: #ffffff;
+  --code-bg: #f5f5f5;
+  --soft-acc: rgba(10, 10, 10, 0.06);
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+body {
+  background: var(--bg) !important;
+  color: var(--fg) !important;
+}
+
+p, li {
+  color: var(--body-ink) !important;
+}
+
+.lead {
+  color: var(--fg) !important;
+}
+
+code, .formula {
+  background: var(--code-bg) !important;
+  color: var(--fg) !important;
+}
+
+.input, select, textarea {
+  background: var(--bg) !important;
+  color: var(--fg) !important;
+  border-color: var(--line) !important;
+}
+
+.ans {
+  background: var(--soft-acc) !important;
+  color: var(--fg) !important;
+}
+
+.btn {
+  background: var(--acc) !important;
+  color: var(--on-acc) !important;
+  text-decoration: none !important;
+}
+
+.btn.alt {
+  background: transparent !important;
+  color: var(--fg) !important;
+  border: 1px solid var(--line) !important;
+}
+
+/* Unified top navigation matching / and /pricing */
+nav.gp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+  margin-bottom: 34px;
+  font-size: 14px;
+}
+
+nav.gp-nav .gp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--fg);
+  text-decoration: none;
+  margin-right: auto;
+  white-space: nowrap;
+}
+
+nav.gp-nav .gp-logo {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--acc);
+  color: var(--on-acc);
+  flex: none;
+}
+
+nav.gp-nav .gp-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+nav.gp-nav .gp-link {
+  color: var(--dim);
+  text-decoration: none;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+nav.gp-nav .gp-link:hover {
+  color: var(--fg);
+  background: var(--code-bg);
+}
+
+nav.gp-nav .gp-link-primary {
+  background: var(--acc);
+  color: var(--on-acc);
+  font-weight: 600;
+  padding: 7px 13px;
+}
+
+nav.gp-nav .gp-link-primary:hover {
+  background: var(--acc);
+  color: var(--on-acc);
+  opacity: 0.9;
+}
+
+footer.gp-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 56px;
+  padding-top: 20px;
+  font-size: 13px;
+  color: var(--dim);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+footer.gp-footer a {
+  color: var(--acc);
+  text-decoration: none;
+}
+
+footer.gp-footer a:hover {
+  text-decoration: underline;
+}
+
+footer.gp-footer .gp-footer-guides a {
+  color: var(--dim);
+}
+
+footer.gp-footer .gp-footer-guides a:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 600px) {
+  nav.gp-nav .gp-links {
+    width: 100%;
+    gap: 4px;
+  }
+  nav.gp-nav .gp-link {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+}

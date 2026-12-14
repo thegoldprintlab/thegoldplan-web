@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useData } from '../context/DataContext'
+import { useBilling } from '../context/BillingContext'
 import { deleteTrade } from '../lib/api'
+import { FREE_TRADE_LIMIT } from '../lib/plans'
 import { fmtPnl, fmtMoney, capitalOf, roiPct } from '../lib/stats'
-import UpgradeGate from '../components/UpgradeGate'
 
 export default function TradingLog() {
   const { trades, settings, reload, demoMode } = useData()
+  const { enabled: billingEnabled, active: subActive } = useBilling()
+  const freeTier = billingEnabled && !subActive && !demoMode
   const [filter, setFilter] = useState('All Accounts')
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
 
@@ -38,7 +42,6 @@ export default function TradingLog() {
   }
 
   return (
-    <UpgradeGate feature="Trading log">
     <div>
       <div className="page-head">
         <div>
@@ -53,6 +56,12 @@ export default function TradingLog() {
             )}
           </p>
         </div>
+        {freeTier && (
+          <div className="free-tier-pill">
+            <span>Free plan · {trades.length}/{FREE_TRADE_LIMIT} trades</span>
+            <Link to="/pricing">Upgrade</Link>
+          </div>
+        )}
       </div>
 
       <div className="panel">
@@ -131,6 +140,5 @@ export default function TradingLog() {
         </div>
       </div>
     </div>
-    </UpgradeGate>
   )
 }

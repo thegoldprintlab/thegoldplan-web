@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useBilling } from '../context/BillingContext'
-import { PLANS } from '../lib/plans'
+import { FREE_PLAN, PLANS } from '../lib/plans'
 import { checkoutUrl } from '../lib/billing'
 import { trackEvent } from '../lib/analytics'
 import { FaqSection } from '../components/Proof'
@@ -69,20 +69,47 @@ export default function Pricing() {
       </nav>
       <header className="pricing-hero">
         <h1 className="landing-title">
-          One tool. <span className="landing-title-accent">Replay, journal, protect.</span>
+          Start free. <span className="landing-title-accent">Upgrade when it earns it.</span>
         </h1>
         <p className="landing-sub">
-          4-year XAUUSD M1 chart simulator, daily loss kill switch, and trading journal in one place
-          — built to pay for itself in one avoided blown drawdown.
+          Log your first 25 trades and replay the latest XAUUSD M1 month free — no card required.
+          Upgrade anytime to unlock all 4 years of replay history, MT5 bulk import, and unlimited trades.
         </p>
       </header>
 
-      <section className="pricing-grid">
+      <section className="pricing-grid pricing-grid-3">
+        <div className="pricing-card panel">
+          <h2>{FREE_PLAN.name}</h2>
+          <div className="pricing-price">
+            <span className="pricing-num">${FREE_PLAN.price}</span>
+            <span className="pricing-int">{FREE_PLAN.interval}</span>
+          </div>
+          <p className="muted pricing-tagline">{FREE_PLAN.tagline}</p>
+          <ul className="pricing-features">
+            {FREE_PLAN.features.map((f) => (
+              <li key={f}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {f}
+              </li>
+            ))}
+          </ul>
+          <Link
+            className="btn btn-lg"
+            to={realSession ? '/app' : '/app?mode=signup'}
+            onClick={() => trackEvent('free_signup_click', { source: 'pricing_card' })}
+          >
+            {realSession ? 'Open workspace' : FREE_PLAN.cta}
+          </Link>
+        </div>
+
         {PLANS.map((p) => (
           <div key={p.id} className={`pricing-card panel${p.featured ? ' featured' : ''}`}>
             {p.badge && <div className="pricing-badge">{p.badge}</div>}
             <h2>{p.name}</h2>
             <div className="pricing-price">
+              {p.compareAtPrice && <span className="pricing-compare">${p.compareAtPrice}</span>}
               <span className="pricing-num">${p.price}</span>
               <span className="pricing-int">{p.interval}</span>
             </div>
