@@ -33,6 +33,8 @@ import { loadNews, newsDaysInRange, newsInRange, newsOnDay, type NewsEvent } fro
 import { loadLive, saveLive } from '../sim/autosave'
 import { isDemoPreview } from '../lib/demo'
 import { trackEvent } from '../lib/analytics'
+import { useBilling } from '../context/BillingContext'
+import { FREE_SIM_MONTHS } from '../lib/plans'
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16] as const
 const TFS: TF[] = [1, 5, 15, 60, 240]
@@ -43,8 +45,14 @@ const DEMO_CANDLES = 15
 export default function Simulator() {
   const colors = useChartColors()
   const demoPreview = useMemo(() => isDemoPreview(), [])
+  const { enabled: billingOn, active: subActive } = useBilling()
+  const freeTier = billingOn && !subActive && !demoPreview
 
   const [manifest, setManifest] = useState<Manifest | null>(null)
+  const availableMonths = useMemo(() => {
+    const all = manifest?.months ?? []
+    return freeTier ? all.slice(-FREE_SIM_MONTHS) : all
+  }, [manifest, freeTier])
   const [month, setMonth] = useState('')
   const [m1, setM1] = useState<Bar[]>([])
   const [tf, setTf] = useState<TF>(15)
@@ -165,14 +173,15 @@ export default function Simulator() {
     getManifest()
       .then((m) => {
         setManifest(m)
+        const pool = freeTier ? m.months.slice(-FREE_SIM_MONTHS) : m.months
         // Sambung sesi lepas kalau bulannya masih wujud — jangan mula rawak.
         const saved = restored.current
-        const resume = saved && m.months.includes(saved.month) ? saved.month : null
-        const pick = resume ?? m.months[Math.floor(Math.random() * m.months.length)]
+        const resume = saved && pool.includes(saved.month) ? saved.month : null
+        const pick = resume ?? (freeTier ? pool[pool.length - 1] : pool[Math.floor(Math.random() * pool.length)])
         setMonth(pick)
       })
       .catch((e) => setErr(e instanceof Error ? e.message : String(e)))
-  }, [])
+  }, [freeTier])
 
   // ── muat data bulan ─────────────────────────────────────────────
   useEffect(() => {
@@ -380,10 +389,10 @@ export default function Simulator() {
   }
 
   function randomJump() {
-    if (!manifest) return
+    if (!availableMonths.length) return
     let pick = month
-    while (pick === month && manifest.months.length > 1) {
-      pick = manifest.months[Math.floor(Math.random() * manifest.months.length)]
+    while (pick === month && availableMonths.length > 1) {
+      pick = availableMonths[Math.floor(Math.random() * availableMonths.length)]
     }
     resetSession(pick)
   }
@@ -512,14 +521,24 @@ export default function Simulator() {
           {demoPreview && (
             <div className="sim-demo-note">
               <span>
-                Demo preview — replay is limited to the last {DEMO_CANDLES} candles of the month. Unlock all 4 years of XAUUSD M1 data:
+                Demo preview — limited to the last {DEMO_CANDLES} candles. Create a free account to replay a full month, or upgrade for all 4 years:
               </span>{' '}
               <Link to="/app?mode=signup&next=/app/sim" onClick={() => trackEvent('demo_upgrade_click', { source: 'simulator_note' })}>
-                Create account
+                Create free account
               </Link>{' '}
               ·{' '}
               <Link to="/pricing" onClick={() => trackEvent('demo_upgrade_click', { source: 'simulator_pricing' })}>
                 See pricing
+              </Link>
+            </div>
+          )}
+          {freeTier && (
+            <div className="sim-demo-note">
+              <span>
+                Free account — replaying the latest full month ({month || 'latest'}). Upgrade to unlock all 4 years ({manifest?.months.length ?? 48} months) of XAUUSD M1 data:
+              </span>{' '}
+              <Link to="/pricing" onClick={() => trackEvent('free_tier_upgrade_click', { source: 'simulator' })}>
+                Unlock 4 years
               </Link>
             </div>
           )}
@@ -534,7 +553,7 @@ export default function Simulator() {
           <button className="btn btn-sm" onClick={() => resetSession()} disabled={!m1.length}>
             Reset
           </button>
-          <button className="btn btn-sm" onClick={randomJump} disabled={!manifest}>
+          <button className="btn btn-sm" onClick={randomJump} disabled={availableMonths.length <= 1}>
             🎲 Random month
           </button>
           <button className="btn btn-sm btn-primary" onClick={saveSession} disabled={!closed.length}>
@@ -607,7 +626,7 @@ export default function Simulator() {
           </div>
           <SimDatePicker
             value={month}
-            months={manifest?.months ?? []}
+            months={availableMonths}
             newsDays={newsDays}
             showNews={tradeNews}
             onPickDay={(day) => {

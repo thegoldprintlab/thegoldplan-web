@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom'
 import { useData } from '../context/DataContext'
 import { useBilling } from '../context/BillingContext'
 import { insertTrade, computePips, currentVolatility } from '../lib/api'
+import { FREE_TRADE_LIMIT } from '../lib/plans'
 import { todayISO } from '../lib/stats'
 import type { Direction } from '../lib/types'
 
 export default function InputForm() {
-  const { settings, reload, demoMode } = useData()
+  const { trades, settings, reload, demoMode } = useData()
   const { enabled: billingEnabled, active: subActive } = useBilling()
+  const freeTier = billingEnabled && !subActive && !demoMode
+  const atFreeLimit = freeTier && trades.length >= FREE_TRADE_LIMIT
   const [tradeDate, setTradeDate] = useState(todayISO())
   const [account, setAccount] = useState(settings.accounts[0] ?? '')
   const [session, setSession] = useState(settings.sessions[0] ?? '')
@@ -39,11 +42,11 @@ export default function InputForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!valid || demoMode) {
-      setMsg({ ok: true, text: 'Preview mode — trades are not saved here. Create an account to log your own trades.' })
+      setMsg({ ok: true, text: 'Preview mode — trades are not saved here. Create a free account to log up to 25 trades.' })
       return
     }
-    if (billingEnabled && !subActive) {
-      setMsg({ ok: false, text: 'Subscribing required to save trades. Open /pricing to upgrade.' })
+    if (atFreeLimit) {
+      setMsg({ ok: false, text: `Free plan limit reached (${FREE_TRADE_LIMIT} trades). Upgrade to log unlimited trades.` })
       return
     }
     setBusy(true)
@@ -174,8 +177,8 @@ export default function InputForm() {
         </div>
 
         <div className="field span2">
-          <button className="btn btn-primary btn-lg" disabled={!valid || busy} type="submit">
-            {busy ? 'Submitting…' : 'Submit Trade'}
+          <button className="btn btn-primary btn-lg" disabled={!valid || busy || atFreeLimit} type="submit">
+            {busy ? 'Submitting…' : atFreeLimit ? `Free limit reached (${FREE_TRADE_LIMIT}/${FREE_TRADE_LIMIT})` : 'Submit Trade'}
           </button>
         </div>
         {msg && (
@@ -183,13 +186,22 @@ export default function InputForm() {
             {msg.text}
           </div>
         )}
-        {!subActive && billingEnabled && !demoMode && (
+        {freeTier && (
           <div className="field span2 upgrade-prompt">
             <p>
-              <b>Trading is a Pro feature.</b> Subscribe for $19/mo or $149 lifetime to save
-              trades to your journal. Your form input is preserved.
+              {atFreeLimit ? (
+                <>
+                  <b>Free plan limit reached ({FREE_TRADE_LIMIT}/{FREE_TRADE_LIMIT} trades).</b>{' '}
+                  Upgrade for unlimited trade logging, MT5 bulk import, and all 4 years of XAUUSD M1 replay.
+                </>
+              ) : (
+                <>
+                  <b>Free plan:</b> {trades.length} of {FREE_TRADE_LIMIT} trades used.{' '}
+                  Upgrade anytime for unlimited trades, MT5 Excel import, and full 4-year M1 replay.
+                </>
+              )}
             </p>
-            <Link className="btn btn-primary" to="/pricing">
+            <Link className="btn btn-primary btn-sm" to="/pricing">
               See pricing
             </Link>
           </div>
