@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useBilling } from '../context/BillingContext'
 import { PLANS } from '../lib/plans'
@@ -11,6 +11,7 @@ import { FaqSection } from '../components/Proof'
 export default function Pricing() {
   const { session, isDemo } = useAuth()
   const billing = useBilling()
+  const navigate = useNavigate()
   const [busy, setBusy] = useState<string | null>(null)
 
   // A demo session is a fake user (id 'demo-user'). Passing it to Stripe would
@@ -26,11 +27,10 @@ export default function Pricing() {
       return
     }
     // No real account = no client_reference_id = the webhook cannot attach the
-    // payment to anyone. The card would be charged and the plan would never
-    // activate. Send them to sign up instead of to Stripe.
+    // payment to anyone. Send them straight to sign up with a return path.
     if (!realSession) {
-      trackEvent('checkout_blocked_no_account', { plan_id: planId })
-      setBusy(`gate:${planId}`)
+      trackEvent('pricing_signup_redirect', { plan_id: planId })
+      navigate('/app?mode=signup&next=/pricing')
       return
     }
     // Funnel step: the click that hands off to Stripe. Pair with Stripe's own
@@ -53,8 +53,14 @@ export default function Pricing() {
           The Gold Plan
         </Link>
         <div className="landing-cta">
+          <Link className="btn btn-ghost" to="/app/sim?demo=1">
+            Simulator
+          </Link>
           <Link className="btn btn-ghost" to="/lot-size-calculator">
             Lot calculator
+          </Link>
+          <Link className="btn btn-ghost" to="/app?mode=login">
+            Log in
           </Link>
           <Link className="btn btn-primary" to="/app?demo=1">
             Try demo
@@ -63,17 +69,18 @@ export default function Pricing() {
       </nav>
       <header className="pricing-hero">
         <h1 className="landing-title">
-          One plan. <span className="landing-title-accent">One edge.</span>
+          One tool. <span className="landing-title-accent">Replay, journal, protect.</span>
         </h1>
         <p className="landing-sub">
-          A disciplined XAUUSD journal that pays for itself in one avoided bad trade.
+          4-year XAUUSD M1 chart simulator, daily loss kill switch, and trading journal in one place
+          — built to pay for itself in one avoided blown drawdown.
         </p>
       </header>
 
       <section className="pricing-grid">
         {PLANS.map((p) => (
           <div key={p.id} className={`pricing-card panel${p.featured ? ' featured' : ''}`}>
-            {p.featured && <div className="pricing-badge">Most popular</div>}
+            {p.badge && <div className="pricing-badge">{p.badge}</div>}
             <h2>{p.name}</h2>
             <div className="pricing-price">
               <span className="pricing-num">${p.price}</span>
@@ -92,7 +99,7 @@ export default function Pricing() {
             </ul>
             {p.paymentLink ? (
               <button className={`btn ${p.featured ? 'btn-primary' : 'btn'} btn-lg`} onClick={() => go(p.paymentLink, p.id)}>
-                {busy === `gate:${p.id}` ? 'Create a free account first' : busy === p.id ? 'Billing coming soon…' : p.cta}
+                {busy === p.id ? 'Billing coming soon…' : realSession ? p.cta : `Sign up & ${p.cta.toLowerCase()}`}
               </button>
             ) : (
               <button className={`btn ${p.featured ? 'btn-primary' : 'btn'} btn-lg`} onClick={() => go('', p.id)}>
@@ -104,15 +111,15 @@ export default function Pricing() {
       </section>
 
       <section className="pricing-foot">
-        <p className="muted">
+        <p className="muted" style={{ textAlign: 'center' }}>
           {realSession ? (
             <>
               Logged in as <b>{realSession.user.email}</b>. Your subscription activates automatically after payment.
             </>
           ) : (
             <>
-              Have an account? <Link to="/app">Log in</Link> before checkout so your plan activates instantly.
-              {' '}New here? <Link to="/app">Sign up</Link> — the demo account cannot take a payment.
+              Clicking a plan creates your free account first, then sends you straight to Stripe checkout so your access activates immediately.
+              {' '}Already have an account? <Link to="/app?mode=login&next=/pricing">Log in</Link>.
             </>
           )}
         </p>
@@ -121,8 +128,10 @@ export default function Pricing() {
             You're on an active plan — thank you.
           </p>
         )}
-        <p className="muted" style={{ fontSize: '0.8rem', textAlign: 'center' }}>
-          Secure checkout by Stripe. Cancel anytime from your account page.
+        <p className="muted" style={{ fontSize: '0.82rem', textAlign: 'center' }}>
+          Secure checkout by Stripe in USD · Cancel anytime from Account &amp; Billing · Questions before paying? Email{' '}
+          <a href="mailto:salam@arfasyrf.com">salam@arfasyrf.com</a> or DM{' '}
+          <a href="https://x.com/TheGoldPrintApp" target="_blank" rel="noopener noreferrer">@TheGoldPrintApp</a>.
         </p>
       </section>
 

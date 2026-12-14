@@ -6,12 +6,12 @@ export default function Nav() {
 
   const links = [
     { to: '/app', label: 'Dashboard' },
-    { to: '/app/log', label: 'Trading Log' },
-    { to: '/app/input', label: 'Input Form' },
+    { to: '/app/sim', label: 'Simulator' },
+    { to: '/app/log', label: 'Log' },
+    { to: '/app/input', label: 'Add Trade' },
     { to: '/app/import', label: 'Import MT5' },
     { to: '/app/plan', label: 'Plan' },
-    { to: '/app/sim', label: 'Simulator' },
-    { to: '/app/help', label: 'How to use' },
+    { to: '/app/help', label: 'Guide' },
     { to: '/app/settings', label: 'Settings' },
     { to: '/app/account', label: 'Account' },
     ...(isAdmin ? [{ to: '/app/admin', label: 'Admin' }] : []),

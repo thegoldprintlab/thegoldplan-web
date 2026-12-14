@@ -510,10 +510,18 @@ export default function Simulator() {
             No real money, no broker connection.
           </p>
           {demoPreview && (
-            <p className="sim-demo-note">
-              Demo preview — replay is limited to the last {DEMO_CANDLES} candles of the month.
-              Create an account to replay the full month.
-            </p>
+            <div className="sim-demo-note">
+              <span>
+                Demo preview — replay is limited to the last {DEMO_CANDLES} candles of the month. Unlock all 4 years of XAUUSD M1 data:
+              </span>{' '}
+              <Link to="/app?mode=signup&next=/app/sim" onClick={() => trackEvent('demo_upgrade_click', { source: 'simulator_note' })}>
+                Create account
+              </Link>{' '}
+              ·{' '}
+              <Link to="/pricing" onClick={() => trackEvent('demo_upgrade_click', { source: 'simulator_pricing' })}>
+                See pricing
+              </Link>
+            </div>
           )}
         </div>
         <div className="sim-head-actions">

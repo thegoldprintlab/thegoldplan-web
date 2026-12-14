@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { DataProvider } from './context/DataContext'
@@ -28,11 +28,13 @@ import Privacy from './pages/Privacy'
 import LotCalculator from './pages/LotCalculator'
 import { getSupabase } from './lib/supabase'
 import { exitDemoPreview } from './lib/demo'
+import { trackEvent } from './lib/analytics'
 
 function Shell() {
-  const { session, loading, configured, disabled } = useAuth()
+  const { session, isDemo, loading, configured, disabled } = useAuth()
+  const navigate = useNavigate()
 
-  if (!configured) {
+  if (!configured && !isDemo) {
     return (
       <div className="auth-wrap">
         <div className="auth-card">
@@ -83,19 +85,42 @@ function Shell() {
       <div className="topbar">
         <Nav />
         <div className="userbox">
-          <span className="avatar" aria-hidden="true">
-            {session.user.email?.[0]?.toUpperCase() ?? 'G'}
-          </span>
-          <span className="user-email">{session.user.email}</span>
-          <button
-            className="btn btn-ghost btn-sm"
-            onClick={async () => {
-              exitDemoPreview()
-              await getSupabase().auth.signOut()
-            }}
-          >
-            Log out
-          </button>
+          {isDemo ? (
+            <>
+              <Link
+                className="btn btn-primary btn-sm"
+                to="/app?mode=signup&next=/pricing"
+                onClick={() => trackEvent('demo_upgrade_click', { source: 'topbar' })}
+              >
+                Create account
+              </Link>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  exitDemoPreview()
+                  navigate('/')
+                }}
+              >
+                Exit demo
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="avatar" aria-hidden="true">
+                {session.user.email?.[0]?.toUpperCase() ?? 'G'}
+              </span>
+              <span className="user-email">{session.user.email}</span>
+              <button
+                className="btn btn-ghost btn-sm"
+                onClick={async () => {
+                  exitDemoPreview()
+                  await getSupabase().auth.signOut()
+                }}
+              >
+                Log out
+              </button>
+            </>
+          )}
           <ThemeSwitcher />
         </div>
       </div>

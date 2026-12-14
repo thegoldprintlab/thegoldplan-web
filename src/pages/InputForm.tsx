@@ -39,7 +39,7 @@ export default function InputForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!valid || demoMode) {
-      setMsg({ ok: true, text: 'Preview mode — trades are not saved. Connect Supabase to log live trades.' })
+      setMsg({ ok: true, text: 'Preview mode — trades are not saved here. Create an account to log your own trades.' })
       return
     }
     if (billingEnabled && !subActive) {

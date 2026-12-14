@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useData } from '../context/DataContext'
 import { toScoreboard, groupStats, fmtMoney, fmtPnl, capitalOf, roiPct } from '../lib/stats'
+import { trackEvent } from '../lib/analytics'
 import type { DashboardStats, DailyPnl } from '../lib/types'
 import KillSwitch from '../components/KillSwitch'
 import ShareCard from '../components/ShareCard'
@@ -111,11 +113,29 @@ export default function Dashboard() {
       </div>
 
       {demoMode && (
-        <div className="panel" style={{ padding: '14px 18px', marginBottom: 18 }}>
-          <span style={{ fontWeight: 600 }}>Preview mode</span>{' '}
-          <span className="muted" style={{ fontSize: '0.88rem' }}>
-            — showing sample data so you can explore the design. Use the pill on the top-right to switch designs &amp; theme.
-          </span>
+        <div className="panel demo-banner">
+          <div>
+            <span style={{ fontWeight: 600 }}>Preview mode</span>{' '}
+            <span className="muted" style={{ fontSize: '0.88rem' }}>
+              — exploring sample data. Try the 4-year XAUUSD M1 simulator or create your account to import your own MT5 trades.
+            </span>
+          </div>
+          <div className="demo-banner-actions">
+            <Link
+              className="btn btn-sm"
+              to="/app/sim?demo=1"
+              onClick={() => trackEvent('demo_simulator_click', { source: 'dashboard_banner' })}
+            >
+              Open simulator
+            </Link>
+            <Link
+              className="btn btn-sm btn-primary"
+              to="/pricing"
+              onClick={() => trackEvent('demo_upgrade_click', { source: 'dashboard_banner' })}
+            >
+              See pricing
+            </Link>
+          </div>
         </div>
       )}
 
@@ -180,8 +200,8 @@ export default function Dashboard() {
                     labelStyle={{ color: 'var(--ink-muted)' }}
                     formatter={(v: number, name: string) => [fmtMoney(v), name === 'cumulative' ? 'Cumulative P&L' : 'Daily P&L']}
                   />
-                  <Line type="monotone" dataKey="cumulative" name="Cumulative P&L" stroke="var(--primary)" strokeWidth={2.2} dot={false} />
-                  <Line type="monotone" dataKey="pnl" name="Daily P&L" stroke="var(--primary-hover)" strokeWidth={1.4} strokeOpacity={0.6} dot={false} />
+                  <Line type="monotone" dataKey="cumulative" name="Cumulative P&L" stroke="var(--primary)" strokeWidth={2.2} dot={false} isAnimationActive={false} />
+                  <Line type="monotone" dataKey="pnl" name="Daily P&L" stroke="var(--primary-hover)" strokeWidth={1.4} strokeOpacity={0.6} dot={false} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -205,7 +225,7 @@ export default function Dashboard() {
                     labelStyle={{ color: 'var(--ink-muted)' }}
                     formatter={(v: number, name: string) => [name === 'net' ? fmtMoney(v) : v, name === 'net' ? 'Net P&L' : 'Trades']}
                   />
-                  <Bar dataKey="net" name="Net P&L" radius={[4, 4, 0, 0]}>
+                  <Bar dataKey="net" name="Net P&L" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                     {emotionBars.map((e) => (
                       <Cell key={e.name} fill={e.net >= 0 ? 'var(--green)' : 'var(--red)'} />
                     ))}
