@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { CookieSettingsLink } from '../components/CookieBanner'
 import { ProofSection, StepsSection, FaqSection } from '../components/Proof'
+import { trackEvent } from '../lib/analytics'
 
 export default function Landing() {
   return (
@@ -18,16 +19,27 @@ export default function Landing() {
             The Gold Plan
           </span>
           <div className="landing-cta">
+            <Link
+              className="btn btn-ghost"
+              to="/app/sim?demo=1"
+              onClick={() => trackEvent('simulator_open', { source: 'landing_nav' })}
+            >
+              Simulator
+            </Link>
             <Link className="btn btn-ghost" to="/lot-size-calculator">
               Lot calculator
             </Link>
             <Link className="btn btn-ghost" to="/pricing">
               Pricing
             </Link>
-            <Link className="btn btn-ghost" to="/app">
+            <Link className="btn btn-ghost" to="/app?mode=login">
               Log in
             </Link>
-            <Link className="btn btn-primary" to="/app?demo=1">
+            <Link
+              className="btn btn-primary"
+              to="/app?demo=1"
+              onClick={() => trackEvent('demo_open', { source: 'landing_nav' })}
+            >
               Try demo
             </Link>
           </div>
@@ -35,20 +47,35 @@ export default function Landing() {
 
         <div className="landing-hero-inner">
           <h1 className="landing-title">
-            Stop turning one red gold trade
+            Replay 4 years of XAUUSD M1.
             <br />
-            <span className="landing-title-accent">into a failed daily drawdown.</span>
+            <span className="landing-title-accent">Protect every daily drawdown.</span>
           </h1>
           <p className="landing-sub">
-            The Gold Plan is a trading journal built for XAUUSD. Set one daily loss limit per
-            account, log every trade, and see exactly which sessions, setups and emotions
-            cost you money — before the account does.
+            The Gold Plan combines a bar-by-bar XAUUSD M1 chart simulator with a prop-firm daily
+            loss kill switch and trading journal. Practise setups on real gold data, import MT5
+            trades, and catch the sessions and emotions costing you money — before the account does.
           </p>
           <div className="landing-hero-actions">
-            <Link className="btn btn-primary btn-lg" to="/app?demo=1">
-              Explore the demo
+            <Link
+              className="btn btn-primary btn-lg"
+              to="/app/sim?demo=1"
+              onClick={() => trackEvent('simulator_open', { source: 'landing_hero' })}
+            >
+              Try the chart simulator
             </Link>
-            <Link className="btn btn-ghost btn-lg" to="/pricing">
+            <Link
+              className="btn btn-lg"
+              to="/app?demo=1"
+              onClick={() => trackEvent('demo_open', { source: 'landing_hero' })}
+            >
+              Explore journal demo
+            </Link>
+            <Link
+              className="btn btn-ghost btn-lg"
+              to="/pricing"
+              onClick={() => trackEvent('pricing_cta_click', { source: 'landing_hero' })}
+            >
               See pricing
             </Link>
           </div>
@@ -60,6 +87,10 @@ export default function Landing() {
               them here; they are not read from the database. ── */}
       <section className="landing-strip">
         <div className="landing-strip-item">
+          <div className="landing-strip-num">4 yrs</div>
+          <div className="landing-strip-label">real XAUUSD M1 replay data</div>
+        </div>
+        <div className="landing-strip-item">
           <div className="landing-strip-num">1,517</div>
           <div className="landing-strip-label">trades logged in my own accounts</div>
         </div>
@@ -68,23 +99,89 @@ export default function Landing() {
           <div className="landing-strip-label">accounts I run this journal on</div>
         </div>
         <div className="landing-strip-item">
-          <div className="landing-strip-num">6</div>
-          <div className="landing-strip-label">core analytics</div>
-        </div>
-        <div className="landing-strip-item">
           <div className="landing-strip-num">100%</div>
-          <div className="landing-strip-label">your data, private</div>
+          <div className="landing-strip-label">your data, private (RLS)</div>
+        </div>
+      </section>
+
+      {/* ── Product preview screenshots ──────────────────── */}
+      <section className="landing-section landing-showcase-section">
+        <div className="page-head">
+          <div>
+            <h2>See the actual workspace before you pay</h2>
+          </div>
+        </div>
+        <div className="landing-showcase-grid">
+          <figure className="panel landing-showcase-card">
+            <Link
+              to="/app/sim?demo=1"
+              className="landing-showcase-frame"
+              onClick={() => trackEvent('simulator_open', { source: 'landing_preview_img' })}
+            >
+              <img
+                src="/previews/simulator-preview.png"
+                alt="XAUUSD M1 bar-by-bar chart simulator with trade ticket, drawing tools, and prop challenge bar"
+                loading="eager"
+              />
+            </Link>
+            <figcaption className="landing-showcase-cap">
+              <div>
+                <h3>4-Year XAUUSD M1 Chart Simulator</h3>
+                <p>
+                  Replay M1–H4 candles at 0.5x–16x with SL/TP execution, news markers, and prop-firm
+                  challenge rules — no separate replay subscription.
+                </p>
+              </div>
+              <Link
+                className="btn btn-sm"
+                to="/app/sim?demo=1"
+                onClick={() => trackEvent('simulator_open', { source: 'landing_preview_btn' })}
+              >
+                Launch simulator →
+              </Link>
+            </figcaption>
+          </figure>
+
+          <figure className="panel landing-showcase-card">
+            <Link
+              to="/app?demo=1"
+              className="landing-showcase-frame"
+              onClick={() => trackEvent('demo_open', { source: 'landing_preview_img' })}
+            >
+              <img
+                src="/previews/dashboard-preview.png"
+                alt="The Gold Plan dashboard showing daily loss Kill Switch, equity curve, and Emotion Scoreboard"
+                loading="eager"
+              />
+            </Link>
+            <figcaption className="landing-showcase-cap">
+              <div>
+                <h3>Kill Switch &amp; Emotion Scoreboards</h3>
+                <p>
+                  Track today's drawdown against your per-account limit and see in black and white
+                  how Calm &amp; Focused compares to FOMO and Revenge Trading.
+                </p>
+              </div>
+              <Link
+                className="btn btn-sm"
+                to="/app?demo=1"
+                onClick={() => trackEvent('demo_open', { source: 'landing_preview_btn' })}
+              >
+                Open live demo →
+              </Link>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
       {/* ── Problem / founder note / what this is not ────── */}
       <ProofSection />
 
-      {/* ── Features ─────────────────────────────────────── */}
+      {/* ── Features (6 balanced cards — 2 clean rows of 3) ── */}
       <section className="landing-section">
         <div className="page-head">
           <div>
-            <h2>Everything you need to trade deliberately</h2>
+            <h2>Everything you need to trade XAUUSD deliberately</h2>
           </div>
         </div>
 
@@ -92,23 +189,14 @@ export default function Landing() {
           <div className="panel landing-card">
             <div className="landing-card-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path d="M3 3v18h18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="m7 14 4-4 3 3 5-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M4 20V9M10 20V4M16 20v-7M22 20V12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </div>
-            <h3>Dashboard analytics</h3>
-            <p>Net P&amp;L, win rate, profit factor, daily equity curve and emotion-vs-P&amp;L breakdowns at a glance.</p>
-          </div>
-
-          <div className="panel landing-card">
-            <div className="landing-card-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" strokeWidth="1.6" />
-                <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-            </div>
-            <h3>Fast trade logging</h3>
-            <p>Record direction, entry/exit, volume and P&amp;L in seconds with live calculations and session tracking.</p>
+            <h3>4-year XAUUSD M1 simulator</h3>
+            <p>
+              Replay real gold M1 data bar by bar across M1–H4 with drawing tools, economic news
+              markers, and prop-firm challenge evaluation.
+            </p>
           </div>
 
           <div className="panel landing-card">
@@ -118,8 +206,19 @@ export default function Landing() {
                 <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <h3>Kill switch</h3>
-            <p>Set a daily loss limit per account. When you hit it, the plan tells you to stop — protecting your capital.</p>
+            <h3>Daily loss kill switch</h3>
+            <p>Set one daily loss limit per account. Get warned at 50%, 80%, and 100% before one red session breaches your prop drawdown.</p>
+          </div>
+
+          <div className="panel landing-card">
+            <div className="landing-card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" strokeWidth="1.6" />
+                <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </div>
+            <h3>MT5 import &amp; fast logging</h3>
+            <p>Upload your MT5 Excel report in seconds, log manually with live pip math, or push trades straight from iOS Shortcuts.</p>
           </div>
 
           <div className="panel landing-card">
@@ -129,32 +228,19 @@ export default function Landing() {
                 <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <h3>Session &amp; emotion insight</h3>
-            <p>See which sessions and emotional states drive your best and worst results — so you can repeat what works.</p>
+            <h3>Session &amp; emotion scoreboards</h3>
+            <p>Break down P&amp;L and win rate by London/NY/Tokyo session, setup, and emotional state so you repeat what actually pays.</p>
           </div>
 
           <div className="panel landing-card">
             <div className="landing-card-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path d="M4 20V9M10 20V4M16 20v-7M22 20V12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M3 3v18h18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="m7 14 4-4 3 3 5-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <h3>Chart simulator</h3>
-            <p>
-              Replay four years of real XAUUSD M1 data bar by bar. Practise entries, stops and sizing with
-              no money at risk — then carry the plan into your live account.
-            </p>
-          </div>
-
-          <div className="panel landing-card">
-            <div className="landing-card-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <h3>Share card</h3>
-            <p>Generate a clean shareable card of your day's performance to post or send — built in, no design skills needed.</p>
+            <h3>Monte Carlo trading plan</h3>
+            <p>Stress-test your risk per trade and daily drawdown rules against your own journal numbers before starting your next challenge.</p>
           </div>
 
           <div className="panel landing-card">
@@ -164,8 +250,8 @@ export default function Landing() {
                 <path d="M8 9h8M8 13h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </div>
-            <h3>Your data, private</h3>
-            <p>Every account is isolated with row-level security. Only you see your trades and analytics.</p>
+            <h3>Share cards &amp; private data</h3>
+            <p>Export clean daily recap cards for X in one click. Every account is isolated with row-level security — only you see your trades.</p>
           </div>
         </div>
       </section>
@@ -178,9 +264,16 @@ export default function Landing() {
           <h3>No testimonials here yet — on purpose</h3>
           <p>
             This app is new and I would rather show you nothing than show you a quote I made up.
-            What you can check today: open the demo with real sample data, read the{' '}
-            <Link to="/help">full guide</Link>, or email me and ask me anything before you pay.
-            That is the honest version of proof.
+            What you can check today: test the{' '}
+            <Link to="/app/sim?demo=1">chart simulator demo</Link>, inspect the{' '}
+            <Link to="/app?demo=1">live journal preview</Link>, read the{' '}
+            <Link to="/help">full guide</Link>, follow build updates on X at{' '}
+            <a href="https://x.com/TheGoldPrintApp" target="_blank" rel="noopener noreferrer">
+              @TheGoldPrintApp
+            </a>
+            , or email me at{' '}
+            <a href="mailto:salam@arfasyrf.com">salam@arfasyrf.com</a> and ask anything before you
+            pay. That is the honest version of proof.
           </p>
         </div>
       </section>
@@ -190,22 +283,30 @@ export default function Landing() {
       {/* ── CTA ──────────────────────────────────────────── */}
       <section className="landing-section landing-cta-band">
         <div className="panel landing-cta-card">
-          <h2>Start trading with a plan today</h2>
+          <h2>Start trading XAUUSD with a plan today</h2>
           <p className="landing-sub">
-            Try the live demo with sample data, or create your own account and log your first trade in under a minute.
+            Test the 4-year M1 simulator and live journal demo right now — no sign-up required.
           </p>
           <div className="landing-hero-actions">
-            <Link className="btn btn-primary btn-lg" to="/app?demo=1">
-              Explore the demo
-            </Link>
-            <Link className="btn btn-ghost btn-lg" to="/app/sim?demo=1">
+            <Link
+              className="btn btn-primary btn-lg"
+              to="/app/sim?demo=1"
+              onClick={() => trackEvent('simulator_open', { source: 'landing_bottom_cta' })}
+            >
               Try the chart simulator
             </Link>
-            <Link className="btn btn-ghost btn-lg" to="/lot-size-calculator">
-              Free lot calculator
+            <Link
+              className="btn btn-lg"
+              to="/app?demo=1"
+              onClick={() => trackEvent('demo_open', { source: 'landing_bottom_cta' })}
+            >
+              Explore journal demo
             </Link>
             <Link className="btn btn-ghost btn-lg" to="/pricing">
               See pricing
+            </Link>
+            <Link className="btn btn-ghost btn-lg" to="/lot-size-calculator">
+              Free lot calculator
             </Link>
             <Link className="btn btn-ghost btn-lg" to="/help">
               How to use
@@ -225,7 +326,11 @@ export default function Landing() {
           The Gold Plan
         </span>
         <span className="landing-footer-note">
-          thegoldplan.my — built for deliberate XAUUSD trading.
+          thegoldplan.my — built for deliberate XAUUSD trading ·{' '}
+          <a href="https://x.com/TheGoldPrintApp" target="_blank" rel="noopener noreferrer">
+            @TheGoldPrintApp
+          </a>{' '}
+          · <a href="mailto:salam@arfasyrf.com">salam@arfasyrf.com</a>
         </span>
         <span className="landing-footer-note landing-footer-links">
           <Link to="/xauusd-trading-journal">XAUUSD journal</Link> ·

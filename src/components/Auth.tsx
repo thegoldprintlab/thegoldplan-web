@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { getSupabase } from '../lib/supabase'
 import { trackEvent } from '../lib/analytics'
 
@@ -10,13 +11,28 @@ import { trackEvent } from '../lib/analytics'
 
 const MIN_PASSWORD = 8
 
+function safeNext(raw: string | null): string | null {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return null
+  return raw
+}
+
 export default function Auth() {
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login'
+  const nextPath = safeNext(searchParams.get('next'))
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode)
   const [msg, setMsg] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    const m = searchParams.get('mode')
+    if (m === 'signup' || m === 'login') setMode(m)
+  }, [searchParams])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -34,7 +50,9 @@ export default function Auth() {
         } else {
           setMsg(error.message)
         }
+        return
       }
+      if (nextPath) navigate(nextPath, { replace: true })
       return
     }
 
@@ -56,7 +74,7 @@ export default function Auth() {
     // lie that leaves the user waiting forever — tell them to log in instead.
     if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
       setMode('login')
-      setMsg('That email already has an account. Log in, or use "Lupa password?" if you never confirmed it.')
+      setMsg('That email already has an account. Log in, or use "Forgot password?" if you never confirmed it.')
       return
     }
     setSentTo(email)
@@ -65,7 +83,7 @@ export default function Auth() {
 
   async function forgot() {
     if (!email) {
-      setMsg('Type your email above first, then press "Lupa password?" again.')
+      setMsg('Type your email above first, then press "Forgot password?" again.')
       return
     }
     setBusy(true)
@@ -79,7 +97,8 @@ export default function Auth() {
     )
   }
 
-  async function resend() {    setBusy(true)
+  async function resend() {
+    setBusy(true)
     setMsg(null)
     const sb = getSupabase()
     const { error } = await sb.auth.resend({ type: 'signup', email: sentTo || email })
@@ -99,7 +118,8 @@ export default function Auth() {
           </div>
           <h1 className="auth-title">Confirm your email</h1>
           <p className="auth-sub">
-            We sent a confirmation link to <b>{sentTo}</b>. Click it, then log in.
+            We sent a confirmation link to <b>{sentTo}</b>. Click it, then log in
+            {nextPath === '/pricing' ? ' to finish checkout.' : '.'}
           </p>
           <div className="auth-form">
             <button className="btn btn-ghost" type="button" disabled={busy} onClick={resend}>
@@ -132,8 +152,12 @@ export default function Auth() {
             <path d="M12 7 16.5 12 12 17 7.5 12 12 7Z" fill="var(--surface)" />
           </svg>
         </div>
-        <h1 className="auth-title">The Gold Plan</h1>
-        <p className="auth-sub">XAUUSD journal · dashboard · discipline tracking</p>
+        <h1 className="auth-title">{mode === 'signup' ? 'Create your account' : 'The Gold Plan'}</h1>
+        <p className="auth-sub">
+          {nextPath === '/pricing'
+            ? 'Create an account first so your plan activates automatically after checkout.'
+            : '4-year XAUUSD M1 simulator · kill switch · trading journal'}
+        </p>
         <form onSubmit={submit} className="auth-form">
           <label htmlFor="email">Email</label>
           <input
@@ -164,7 +188,7 @@ export default function Auth() {
           </button>
           {mode === 'login' && (
             <button className="btn btn-ghost" type="button" disabled={busy} onClick={forgot}>
-              Lupa password?
+              Forgot password?
             </button>
           )}
           <button
@@ -179,6 +203,9 @@ export default function Auth() {
           </button>
         </form>
         {msg && <div className="auth-msg">{msg}</div>}
+        <p className="auth-foot">
+          <Link to="/">Home</Link> · <Link to="/app/sim?demo=1">Try simulator demo</Link> · <Link to="/pricing">Pricing</Link>
+        </p>
       </div>
     </div>
   )

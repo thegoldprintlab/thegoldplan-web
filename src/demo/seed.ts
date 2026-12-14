@@ -104,6 +104,25 @@ function generate(): Trade[] {
     trade('demo-today-4', iso(today), 'BUY', 2309.4, 2312.6, 6.4, 95, 'Compounding Account', 'Tokyo (Tok)', 'SNR + SND', 'Calm & Focused', 'Waited for confirmation at the key level.'),
   )
 
+  const EMOTION_POOL = [
+    'Calm & Focused',
+    'Calm & Focused',
+    'Calm & Focused',
+    'Calm & Focused',
+    'Hesitant',
+    'Hesitant',
+    'FOMO / Chasing Price',
+    'FOMO / Chasing Price',
+    'Revenge Trading',
+  ]
+
+  const EMOTION_PROFILE: Record<string, { winProb: number; winMin: number; winMax: number; lossMin: number; lossMax: number }> = {
+    'Calm & Focused': { winProb: 0.72, winMin: 12, winMax: 44, lossMin: 6, lossMax: 20 },
+    'Hesitant': { winProb: 0.46, winMin: 6, winMax: 20, lossMin: 7, lossMax: 20 },
+    'FOMO / Chasing Price': { winProb: 0.28, winMin: 5, winMax: 18, lossMin: 14, lossMax: 34 },
+    'Revenge Trading': { winProb: 0.18, winMin: 6, winMax: 16, lossMin: 20, lossMax: 42 },
+  }
+
   for (let daysAgo = 90; daysAgo >= 1; daysAgo--) {
     const d = new Date(today.getTime() - daysAgo * 86400000)
     const dow = d.getDay()
@@ -112,12 +131,22 @@ function generate(): Trade[] {
     const count = rnd() < 0.35 ? 2 : rnd() < 0.65 ? 1 : 3
     for (let i = 0; i < count; i++) {
       const account = pick(DEMO_SETTINGS.accounts)
-      const win = rnd() < 0.54
-      const pips = win ? randInt(4, 42) : -randInt(3, 32)
-      const profit = Math.round(pips * randInt(2, 8) * 2)
+      const emotion = pick(EMOTION_POOL)
+      const profile = EMOTION_PROFILE[emotion] ?? EMOTION_PROFILE['Calm & Focused']
+      const win = rnd() < profile.winProb
+      const pips = win
+        ? randInt(profile.winMin, profile.winMax)
+        : -randInt(profile.lossMin, profile.lossMax)
+      const profit = Math.round(pips * randInt(2, 7) * 2)
       const direction: 'BUY' | 'SELL' = rnd() < 0.5 ? 'BUY' : 'SELL'
       const entry = Math.round((2300 + rnd() * 90) * 10) / 10
       const exit = Math.round((entry + (direction === 'BUY' ? pips : -pips) * 0.1) * 10) / 10
+      const note =
+        emotion === 'Revenge Trading'
+          ? 'Revenge entry after a loss. Broke the rules.'
+          : emotion === 'FOMO / Chasing Price'
+            ? 'Chased price after missing the initial breakout.'
+            : pick(NOTES)
       trades.push(
         trade(
           `demo-${daysAgo}-${i}`,
@@ -130,8 +159,8 @@ function generate(): Trade[] {
           account,
           pick(DEMO_SETTINGS.sessions),
           pick(DEMO_SETTINGS.setups),
-          pick(DEMO_SETTINGS.emotions),
-          pick(NOTES),
+          emotion,
+          note,
         ),
       )
     }

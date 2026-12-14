@@ -38,9 +38,13 @@ export function ProofSection() {
           <h3>Founder note</h3>
           <p>
             Built by an XAUUSD trader, for XAUUSD traders. I run this journal on my own 3 accounts —
-            1,517 trades logged so far — and I got tired of spreadsheets that told me my P&amp;L but
-            never told me to <i>stop</i>. So the Kill Switch was built first and the dashboard
-            second. Everything here exists because I needed it on my own account.
+            1,517 trades logged so far — and got tired of paying separately for a chart replay tool
+            and a spreadsheet that never told me to <i>stop</i>. Follow live build updates on X at{' '}
+            <a href="https://x.com/TheGoldPrintApp" target="_blank" rel="noopener noreferrer">
+              @TheGoldPrintApp
+            </a>{' '}
+            or email{' '}
+            <a href="mailto:salam@arfasyrf.com">salam@arfasyrf.com</a> anytime.
           </p>
         </div>
       </div>
@@ -81,33 +85,36 @@ export function StepsSection() {
       <div className="landing-grid">
         <div className="panel landing-card">
           <div className="landing-step-num">1</div>
-          <h3>Set your daily loss limit</h3>
+          <h3>Test your edge on 4 years of XAUUSD M1</h3>
           <p>
-            One number per account in Settings. That is your rule for the day, written down before
-            the market opens — not decided in the middle of a losing streak.
+            Run bar-by-bar gold replay with drawing tools, economic news events, and prop-firm
+            challenge rules before risking real capital.
           </p>
         </div>
         <div className="panel landing-card">
           <div className="landing-step-num">2</div>
-          <h3>Log every trade, same day</h3>
+          <h3>Set your daily loss limit &amp; log trades</h3>
           <p>
-            Direction, entry/exit, volume, real P&amp;L, session and emotion. Type it or import your
-            MT5 Excel report — it parses every trade for you.
+            One loss limit per account in Settings. Log trades manually, via iOS Shortcuts, or
+            import your MT5 Excel report in seconds.
           </p>
         </div>
         <div className="panel landing-card">
           <div className="landing-step-num">3</div>
-          <h3>Review what actually made money</h3>
+          <h3>Cut the sessions &amp; emotions leaking money</h3>
           <p>
-            Scoreboards by session, setup and emotion show what to repeat and what to cut. Weekly
-            review, not daily guessing.
+            Scoreboards by session, setup and emotion show what to repeat and what to stop — backed
+            by a Monte Carlo check on your own stats.
           </p>
         </div>
       </div>
 
       <div className="landing-hero-actions" style={{ justifyContent: 'center' }}>
-        <Link className="btn btn-primary btn-lg" to="/app?demo=1">
-          Open the live demo
+        <Link className="btn btn-primary btn-lg" to="/app/sim?demo=1">
+          Try the chart simulator
+        </Link>
+        <Link className="btn btn-ghost btn-lg" to="/app?demo=1">
+          Open the journal demo
         </Link>
         <Link className="btn btn-ghost btn-lg" to="/help">
           See the full guide
@@ -119,13 +126,23 @@ export function StepsSection() {
 
 const FAQ: { q: string; a: ReactNode }[] = [
   {
-    q: 'Why pay when I can build this in Excel or Notion?',
+    q: 'What is included in the XAUUSD Chart Simulator?',
     a: (
       <>
-        A spreadsheet is free and flexible, and if it is already keeping you disciplined, keep it.
-        What a spreadsheet does not do is watch today's P&amp;L against your limit and warn you at
-        50%, 80% and 100% of it, or score your results by session, setup and emotion automatically.
-        That is the part you are paying for.
+        Four years of real XAUUSD M1 candles you can replay bar by bar across M1, M5, M15, H1 and
+        H4 at 0.5x–16x speed. It includes order tickets with SL/TP, drawing tools, high-impact
+        economic news markers, saved sessions, and a prop-firm challenge rule evaluator.
+      </>
+    ),
+  },
+  {
+    q: 'Why pay when I can build a journal in Excel or Notion?',
+    a: (
+      <>
+        A spreadsheet is free and flexible — if it keeps you disciplined, keep it. What Excel
+        cannot give you is a 4-year XAUUSD M1 bar-replay simulator, live 50% / 80% / 100% daily
+        drawdown warnings, automatic MT5 report parsing, and session/emotion scoreboards in one
+        workspace.
       </>
     ),
   },
@@ -133,9 +150,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Does it place or close trades for me?',
     a: (
       <>
-        No. The Gold Plan is journaling software. It never connects to your broker's execution and
-        never closes a position. The Kill Switch is a <b>warning</b> — you are still the one who
-        stops.
+        No. The Gold Plan is journaling and replay software. It never connects to your broker's
+        execution and never closes a live position. The Kill Switch is a <b>warning</b> — you are
+        still the one who stops.
       </>
     ),
   },
@@ -143,9 +160,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Does it work with FundingPips, FTMO or E8?',
     a: (
       <>
-        It is broker and firm agnostic — you set your own daily loss limit to match whatever rules
-        your account has. Import works with any MT5 Excel report. We are not affiliated with any
-        prop firm.
+        It is broker and firm agnostic — you set your own daily loss limit and challenge rules to
+        match whatever account you trade. Import works with any MT5 Excel report. We are not
+        affiliated with any prop firm.
       </>
     ),
   },
@@ -165,6 +182,20 @@ const FAQ: { q: string; a: ReactNode }[] = [
         A signal gives you an entry. It does not tell you whether you followed the plan, sized it
         correctly, or kept it together after a loss. The journal measures the part signals cannot:
         your execution.
+      </>
+    ),
+  },
+  {
+    q: 'Can I check the app or ask questions before paying?',
+    a: (
+      <>
+        Yes. Open the <Link to="/app/sim?demo=1">live chart simulator demo</Link> or{' '}
+        <Link to="/app?demo=1">journal preview</Link> without creating an account, or email{' '}
+        <a href="mailto:salam@arfasyrf.com">salam@arfasyrf.com</a> / DM{' '}
+        <a href="https://x.com/TheGoldPrintApp" target="_blank" rel="noopener noreferrer">
+          @TheGoldPrintApp
+        </a>{' '}
+        on X with any question.
       </>
     ),
   },

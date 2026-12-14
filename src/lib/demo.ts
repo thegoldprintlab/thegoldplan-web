@@ -2,6 +2,10 @@
 export function isDemoPreview(search?: string): boolean {
   try {
     const p = new URLSearchParams(search ?? window.location.search)
+    if (p.get('demo') === '0' || p.get('mode') === 'signup' || p.get('mode') === 'login') {
+      exitDemoPreview()
+      return false
+    }
     if (p.get('demo') === '1') {
       // Persist so demo survives in-app navigation (Link to /log etc. drops the query string).
       try { localStorage.setItem('gp-demo', '1') } catch {}
