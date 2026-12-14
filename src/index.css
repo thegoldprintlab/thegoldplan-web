@@ -1425,7 +1425,7 @@ input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
   left: 50%;
   transform: translateX(-50%);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;
