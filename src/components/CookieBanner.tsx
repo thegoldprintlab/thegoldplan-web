@@ -30,8 +30,7 @@ export default function CookieBanner() {
     <div className="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie consent">
       <div className="cookie-inner">
         <p className="cookie-text">
-          We use cookies for analytics to understand how the app is used. No ads, and we never sell
-          your data. You can decline and still use everything. See our{' '}
+          Analytics cookies only. No ads, and we never sell your data.{' '}
           <a href="/privacy">Privacy Policy</a>.
         </p>
         <div className="cookie-actions">

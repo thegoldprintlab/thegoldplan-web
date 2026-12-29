@@ -49,13 +49,41 @@ export default function Landing() {
               Log in
             </Link>
             <Link
-              className="btn btn-primary"
+              className="btn btn-ghost"
               to="/app?demo=1"
               onClick={() => trackEvent('demo_open', { source: 'landing_nav' })}
             >
               Try demo
             </Link>
           </div>
+          <details className="landing-menu">
+            <summary className="btn">Menu</summary>
+            <div className="landing-menu-list">
+            <Link
+              className="btn btn-ghost"
+              to="/app/sim?demo=1"
+              onClick={() => trackEvent('simulator_open', { source: 'landing_nav' })}
+            >
+              Simulator
+            </Link>
+            <Link className="btn btn-ghost" to="/lot-size-calculator">
+              Lot calculator
+            </Link>
+            <Link className="btn btn-ghost" to="/pricing">
+              Pricing
+            </Link>
+            <Link className="btn btn-ghost" to="/app?mode=login">
+              Log in
+            </Link>
+            <Link
+              className="btn btn-ghost"
+              to="/app?demo=1"
+              onClick={() => trackEvent('demo_open', { source: 'landing_nav' })}
+            >
+              Try demo
+            </Link>
+          </div>
+          </details>
         </nav>
 
         <div className="landing-hero-inner">
@@ -67,7 +95,7 @@ export default function Landing() {
           <p className="landing-sub">
             The Gold Plan combines a bar-by-bar XAUUSD M1 chart simulator with a prop-firm daily
             loss kill switch and trading journal. Start free with 25 trades and the latest M1 month
-            — no card required.
+           . No card required.
           </p>
           <div className="landing-hero-actions">
             <Link
@@ -84,38 +112,9 @@ export default function Landing() {
             >
               Start free account
             </Link>
-            <Link
-              className="btn btn-ghost btn-lg"
-              to="/pricing"
-              onClick={() => trackEvent('pricing_cta_click', { source: 'landing_hero' })}
-            >
-              See pricing
-            </Link>
           </div>
         </div>
       </header>
-
-      {/* ── Stats strip — the author's own accounts, not the demo dataset.
-              NOTE: these are static copy. If the real numbers change, update
-              them here; they are not read from the database. ── */}
-      <section className="landing-strip">
-        <div className="landing-strip-item">
-          <div className="landing-strip-num">4 yrs</div>
-          <div className="landing-strip-label">real XAUUSD M1 replay data</div>
-        </div>
-        <div className="landing-strip-item">
-          <div className="landing-strip-num">1,517</div>
-          <div className="landing-strip-label">trades logged in my own accounts</div>
-        </div>
-        <div className="landing-strip-item">
-          <div className="landing-strip-num">3</div>
-          <div className="landing-strip-label">accounts I run this journal on</div>
-        </div>
-        <div className="landing-strip-item">
-          <div className="landing-strip-num">100%</div>
-          <div className="landing-strip-label">your data, private (RLS)</div>
-        </div>
-      </section>
 
       {/* ── Product preview screenshots (switches live with 3 themes) ── */}
       <section className="landing-section landing-showcase-section">
@@ -123,7 +122,7 @@ export default function Landing() {
           <div>
             <h2>See the actual workspace before you pay</h2>
             <p className="muted landing-showcase-sub">
-              Showing real app captures in <b>{themeTag}</b> — switch designs or light/dark to preview all 3 themes live.
+              Showing real app captures in <b>{themeTag}</b>: switch designs or light/dark to preview all 3 themes live.
             </p>
           </div>
           <ThemeSwitcher />
@@ -147,7 +146,7 @@ export default function Landing() {
                 <h3>4-Year XAUUSD M1 Chart Simulator</h3>
                 <p>
                   Replay M1–H4 candles at 0.5x–16x with SL/TP execution, news markers, and prop-firm
-                  challenge rules — no separate replay subscription.
+                  challenge rules. No separate replay subscription.
                 </p>
               </div>
               <Link
@@ -190,6 +189,28 @@ export default function Landing() {
               </Link>
             </figcaption>
           </figure>
+        </div>
+      </section>
+
+      {/* ── Stats strip — the author's own accounts, not the demo dataset.
+              NOTE: these are static copy. If the real numbers change, update
+              them here; they are not read from the database. ── */}
+      <section className="landing-strip">
+        <div className="landing-strip-item">
+          <div className="landing-strip-num">4 yrs</div>
+          <div className="landing-strip-label">real XAUUSD M1 replay data</div>
+        </div>
+        <div className="landing-strip-item">
+          <div className="landing-strip-num">1,517</div>
+          <div className="landing-strip-label">trades logged in my own accounts</div>
+        </div>
+        <div className="landing-strip-item">
+          <div className="landing-strip-num">3</div>
+          <div className="landing-strip-label">accounts I run this journal on</div>
+        </div>
+        <div className="landing-strip-item">
+          <div className="landing-strip-num">100%</div>
+          <div className="landing-strip-label">your data, private (RLS)</div>
         </div>
       </section>
 
@@ -270,7 +291,7 @@ export default function Landing() {
               </svg>
             </div>
             <h3>Share cards &amp; private data</h3>
-            <p>Export clean daily recap cards for X in one click. Every account is isolated with row-level security — only you see your trades.</p>
+            <p>Export clean daily recap cards for X in one click. Every account is isolated with row-level security, so only you see your trades.</p>
           </div>
         </div>
       </section>
@@ -280,7 +301,7 @@ export default function Landing() {
 
       <section className="landing-section">
         <div className="panel landing-notice landing-honest" role="note">
-          <h3>No testimonials here yet — on purpose</h3>
+          <h3>No testimonials here yet, on purpose</h3>
           <p>
             This app is new and I would rather show you nothing than show you a quote I made up.
             What you can check today: test the{' '}
@@ -304,7 +325,7 @@ export default function Landing() {
         <div className="panel landing-cta-card">
           <h2>Start trading XAUUSD with a plan today</h2>
           <p className="landing-sub">
-            Test the 4-year M1 simulator and live journal demo right now — no sign-up required.
+            Test the 4-year M1 simulator and live journal demo right now. No sign-up required.
           </p>
           <div className="landing-hero-actions">
             <Link
@@ -345,7 +366,7 @@ export default function Landing() {
           The Gold Plan
         </span>
         <span className="landing-footer-note">
-          thegoldplan.my — built for deliberate XAUUSD trading ·{' '}
+          thegoldplan.my. Built for deliberate XAUUSD trading ·{' '}
           <a href="https://x.com/TheGoldPrintApp" target="_blank" rel="noopener noreferrer">
             @TheGoldPrintApp
           </a>{' '}

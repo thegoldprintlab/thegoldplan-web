@@ -2497,3 +2497,21 @@ input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
 .notfound-inner { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; }
 
 [data-design='linear'][data-theme='dark'] a:not(.btn) { color: var(--primary-hover); }
+
+/* Homepage refresh */
+.landing-menu { display: none; }
+.landing-strip { background: none; box-shadow: none; margin-top: 0; }
+.landing-strip-item { background: none; box-shadow: none; }
+.landing-strip-num { font-size: 1.25rem; }
+@media (max-width: 720px) {
+  .landing-nav { flex-wrap: nowrap; position: relative; }
+  .landing-nav .landing-cta { display: none; }
+  .landing-menu { display: block; margin-left: auto; }
+  .landing-menu summary { list-style: none; min-height: 44px; cursor: pointer; }
+  .landing-menu summary::-webkit-details-marker { display: none; }
+  .landing-menu-list { position: absolute; right: 0; left: 0; z-index: 30; display: grid; gap: 4px; margin-top: 8px; padding: 8px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px; }
+  .landing-menu-list .btn { justify-content: center; min-height: 44px; }
+  .cookie-inner { gap: 8px; padding-block: 8px; }
+  .cookie-text { font-size: 0.75rem; line-height: 1.4; margin: 0; }
+  .cookie-actions .btn { min-height: 44px; }
+}
