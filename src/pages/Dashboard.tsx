@@ -7,6 +7,7 @@ import type { DashboardStats, DailyPnl } from '../lib/types'
 import KillSwitch from '../components/KillSwitch'
 import ShareCard from '../components/ShareCard'
 import UpgradeGate from '../components/UpgradeGate'
+import GettingStarted from '../components/GettingStarted'
 import {
   ResponsiveContainer,
   LineChart,
@@ -139,6 +140,8 @@ export default function Dashboard() {
         </div>
       )}
 
+      {!demoMode && trades.length === 0 && <GettingStarted />}
+
       <div className="toolbar">
         <label>Account</label>
         <select className="select" value={account} onChange={(e) => setAccount(e.target.value)}>
@@ -150,10 +153,14 @@ export default function Dashboard() {
         </select>
       </div>
 
+      {trades.length > 0 && (
+      <>
       <KillSwitch trades={filtered} />
       <UpgradeGate feature="Share Card">
         <ShareCard trades={filtered} />
       </UpgradeGate>
+      </>
+      )}
 
       {!stats ? (
         <div className="empty-state">No trades in this view.</div>

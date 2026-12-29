@@ -25,35 +25,36 @@ function decodeXml(s: string): string {
     .replace(/&apos;/g, "'")
 }
 
-/** Parse a worksheet XML into a 2D string grid (with shared strings resolved). */
-function parseSheet(
-  xml: string,
-  sharedStrings: string[] | null
-): string[][] {
+/** "A" -> 0, "M" -> 12, "AA" -> 26. */
+function colIndex(ref: string): number {
+  let n = 0
+  for (const ch of ref) n = n * 26 + ch.charCodeAt(0) - 64
+  return n - 1
+}
+
+/** Text of a shared/inline string, including rich text split over several <t>. */
+function textOf(xml: string): string {
+  return decodeXml(Array.from(xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g), (m) => m[1]).join(''))
+}
+
+/** Parse a worksheet XML into a 2D string grid. Cells are placed by their
+ *  reference, so blank/self-closing cells don't shift the columns. */
+function parseSheet(xml: string, sharedStrings: string[] | null): string[][] {
   const grid: string[][] = []
-  const rowRe = /<row[^>]*>([\s\S]*?)<\/row>/g
-  let m: RegExpExecArray | null
-  while ((m = rowRe.exec(xml))) {
-    const rowXml = m[1]
+  for (const [, rowXml] of xml.matchAll(/<row\b[^>]*?(?<!\/)>([\s\S]*?)<\/row>/g)) {
     const row: string[] = []
-    const cellRe = /<c[^>]*>([\s\S]*?)<\/c>/g
-    let cm: RegExpExecArray | null
-    while ((cm = cellRe.exec(rowXml))) {
-      const cellXml = cm[1]
-      const tMatch = /<c[^>]*\bt="(\w+)"/.exec(cm[0])
-      const t = tMatch ? tMatch[1] : 'n'
-      const vMatch = /<v>([\s\S]*?)<\/v>/.exec(cellXml)
-      const v = vMatch ? vMatch[1] : ''
-      if (t === 's' && sharedStrings) {
-        row.push(sharedStrings[Number(v)] ?? '')
-      } else if (t === 'inlineStr') {
-        const isMatch = /<t[^>]*>([\s\S]*?)<\/t>/.exec(cellXml)
-        row.push(isMatch ? decodeXml(isMatch[1]) : '')
-      } else {
-        row.push(v)
-      }
+    let next = 0
+    for (const [, attrs, body = ''] of rowXml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const ref = /\br="([A-Z]+)\d+"/.exec(attrs)
+      const i = ref ? colIndex(ref[1]) : next
+      next = i + 1
+      const t = /\bt="(\w+)"/.exec(attrs)?.[1] ?? 'n'
+      const v = /<v>([\s\S]*?)<\/v>/.exec(body)?.[1] ?? ''
+      if (t === 's') row[i] = sharedStrings?.[Number(v)] ?? ''
+      else if (t === 'inlineStr') row[i] = textOf(body)
+      else row[i] = decodeXml(v)
     }
-    grid.push(row)
+    grid.push(Array.from(row, (c) => c ?? ''))
   }
   return grid
 }
@@ -96,23 +97,28 @@ function toNum(v: string): number {
   return Number.isFinite(n) ? n : 0
 }
 
-/** Detect MT5 report header row and map columns. */
+/** Detect the trade table header and map columns. A real MT5 report names both
+ *  open and close columns just "Time" and "Price", so the 1st is open, 2nd close. */
 function detectColumns(header: string[]): Record<string, number> | null {
   const map: Record<string, number> = {}
+  const set = (k: string, i: number) => {
+    if (map[k] === undefined) map[k] = i
+  }
   header.forEach((h, i) => {
     const key = h.toLowerCase().trim()
-    if (key.includes('open time') || key === 'time') map.openTime = i
-    if (key.includes('close time')) map.closeTime = i
-    if (key.includes('type') || key.includes('direction')) map.type = i
-    if (key.includes('volume') || key.includes('size')) map.volume = i
-    if (key.includes('symbol')) map.symbol = i
-    if (key.includes('price open') || key === 'open price') map.openPrice = i
-    if (key.includes('price close') || key === 'close price') map.closePrice = i
-    if (key.includes('profit')) map.profit = i
-    if (key.includes('commission')) map.commission = i
-    if (key.includes('swap')) map.swap = i
+    if (key.includes('open time')) set('openTime', i)
+    else if (key.includes('close time')) set('closeTime', i)
+    else if (key === 'time') set(map.openTime === undefined ? 'openTime' : 'closeTime', i)
+    if (key.includes('price open') || key === 'open price') set('openPrice', i)
+    else if (key.includes('price close') || key === 'close price') set('closePrice', i)
+    else if (key === 'price') set(map.openPrice === undefined ? 'openPrice' : 'closePrice', i)
+    if (key === 'type' || key === 'direction') set('type', i)
+    if (key.includes('volume') || key === 'size') set('volume', i)
+    if (key.includes('profit')) set('profit', i)
+    if (key.includes('commission')) set('commission', i)
+    if (key.includes('swap')) set('swap', i)
   })
-  const required = ['openTime', 'type', 'volume', 'openPrice', 'closePrice', 'profit']
+  const required = ['openTime', 'closeTime', 'type', 'volume', 'openPrice', 'closePrice', 'profit']
   return required.every((k) => map[k] !== undefined) ? map : null
 }
 
@@ -124,7 +130,8 @@ function sessionFor(hh: number): string {
 
 function pips(dir: Direction, entry: number, exit: number): number {
   const raw = dir === 'BUY' ? exit - entry : entry - exit
-  return Math.round(raw * 10) / 10
+  // XAUUSD: 0.10 price = 1 pip.
+  return Math.round(raw * 100) / 10
 }
 
 /** Main entry: parse an MT5 Excel report File into rows ready for insert. */
@@ -136,7 +143,11 @@ export async function parseMt5Excel(
   const zip = await import('fflate')
   const buf = new Uint8Array(await file.arrayBuffer())
   const files = zip.unzipSync(buf)
-  const utf8 = new TextDecoder('utf-8')
+  // MT5 writes the XML parts as UTF-16 (with BOM); Excel re-saves them as UTF-8.
+  const utf8 = {
+    decode: (b: Uint8Array) =>
+      new TextDecoder(b[0] === 0xff && b[1] === 0xfe ? 'utf-16le' : b[0] === 0xfe && b[1] === 0xff ? 'utf-16be' : 'utf-8').decode(b),
+  }
 
   // shared strings
   let sharedStrings: string[] | null = null
@@ -147,8 +158,7 @@ export async function parseMt5Excel(
     const siRe = /<si>([\s\S]*?)<\/si>/g
     let sm: RegExpExecArray | null
     while ((sm = siRe.exec(ssXml))) {
-      const tMatch = /<t[^>]*>([\s\S]*?)<\/t>/.exec(sm[1])
-      sharedStrings.push(tMatch ? decodeXml(tMatch[1]) : '')
+      sharedStrings.push(textOf(sm[1]))
     }
   }
 
@@ -176,11 +186,15 @@ export async function parseMt5Excel(
         const idx = colMap![k as string]
         return idx !== undefined ? (row[idx] ?? '') : ''
       }
-      const typeRaw = g('type').toLowerCase()
+      const typeRaw = g('type').toLowerCase().trim()
+      // The "Orders"/"Deals" tables follow the closed positions; stop there.
+      if (/^(orders|deals)$/i.test((row[0] ?? '').trim())) break
+      // Skip balance/credit lines and summary rows.
+      if (!/^(buy|sell)$/.test(typeRaw) || !parseMt5Date(g('closeTime'), fallbackYear)) continue
       const direction: Direction = typeRaw.includes('buy') ? 'BUY' : 'SELL'
       const openTime = parseMt5Date(g('openTime'), fallbackYear)
       if (!openTime) continue
-      const volume = toNum(g('volume'))
+      const volume = toNum(g('volume').split('/')[0])
       if (volume === 0) continue
       out.push({
         trade_date: openTime,

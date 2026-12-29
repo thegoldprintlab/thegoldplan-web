@@ -63,7 +63,12 @@ export default function Auth() {
     }
 
     // Signup asli Supabase — emel pengesahan dihantar oleh Custom SMTP.
-    const { data, error } = await sb.auth.signUp({ email, password })
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      // Confirmation link lands in the app, not on the marketing page.
+      options: { emailRedirectTo: `${window.location.origin}/app` },
+    })
     setBusy(false)
     if (error) {
       setMsg(error.message)
@@ -101,7 +106,11 @@ export default function Auth() {
     setBusy(true)
     setMsg(null)
     const sb = getSupabase()
-    const { error } = await sb.auth.resend({ type: 'signup', email: sentTo || email })
+    const { error } = await sb.auth.resend({
+      type: 'signup',
+      email: sentTo || email,
+      options: { emailRedirectTo: `${window.location.origin}/app` },
+    })
     setBusy(false)
     setMsg(error ? error.message : 'Confirmation email sent again.')
   }

@@ -25,9 +25,14 @@ export default function UpgradeGate({
         <h3>{feature} is a Pro feature</h3>
         <p className="muted">Upgrade to unlock {feature.toLowerCase()} and keep your edge.</p>
       </div>
-      <Link className="btn btn-primary" to="/pricing">
-        Upgrade now
-      </Link>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <Link className="btn btn-primary" to="/app/account">
+          Have a promo code?
+        </Link>
+        <Link className="btn" to="/pricing">
+          Upgrade now
+        </Link>
+      </div>
     </div>
   )
 }

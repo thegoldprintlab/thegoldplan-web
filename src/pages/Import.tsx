@@ -9,7 +9,9 @@ import { trackEvent } from '../lib/analytics'
 /** Import MT5 Excel report → parse → bulk insert trades. */
 export default function ImportPage() {
   const { settings, reload } = useData()
-  const [account, setAccount] = useState(settings.accounts[0] ?? '')
+  const [picked, setAccount] = useState('')
+  // Settings load after first render, so fall back to the first account.
+  const account = picked || settings.accounts[0] || ''
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -107,7 +109,7 @@ export default function ImportPage() {
       <div className="panel" style={{ marginTop: 16, maxWidth: 560 }}>
         <h3>How to get the report?</h3>
         <ol style={{ paddingLeft: 20 }}>
-          <li>Open MT5 (desktop) → <b>History</b> tab</li>
+          <li>On a computer, open MT5 → <b>History</b> tab (the phone app can't export this file)</li>
           <li>Right-click in the list → <b>Report</b> → choose <b>Excel (XLSX)</b></li>
           <li>Save the file, then upload it here.</li>
         </ol>
