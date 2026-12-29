@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { DataProvider } from './context/DataContext'
@@ -9,23 +9,24 @@ import Nav from './components/Nav'
 import ThemeSwitcher from './components/ThemeSwitcher'
 import AnalyticsRouteTracker from './components/AnalyticsRouteTracker'
 import CanonicalRouteTracker from './components/CanonicalRouteTracker'
-import Dashboard from './pages/Dashboard'
-import InputForm from './pages/InputForm'
-import TradingLog from './pages/TradingLog'
-import SettingsPage from './pages/Settings'
-import AccountPage from './pages/Account'
-import AdminPage from './pages/Admin'
-import HowToUse from './pages/HowToUse'
-import ImportPage from './pages/Import'
 
 // Simulator dibundel berasingan — lightweight-charts + enjin replay tak
 // perlu masuk bundle utama untuk pengguna yang cuma nak guna journal.
 const Simulator = lazy(() => import('./pages/Simulator'))
-import PlanGenerator from './pages/PlanGenerator'
+const InputForm = lazy(() => import('./pages/InputForm'))
+const TradingLog = lazy(() => import('./pages/TradingLog'))
+const SettingsPage = lazy(() => import('./pages/Settings'))
+const AccountPage = lazy(() => import('./pages/Account'))
+const AdminPage = lazy(() => import('./pages/Admin'))
+const HowToUse = lazy(() => import('./pages/HowToUse'))
+const ImportPage = lazy(() => import('./pages/Import'))
+const PlanGenerator = lazy(() => import('./pages/PlanGenerator'))
+const Pricing = lazy(() => import('./pages/Pricing'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const LotCalculator = lazy(() => import('./pages/LotCalculator'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+import NotFound from './pages/NotFound'
 import Landing from './pages/Landing'
-import Pricing from './pages/Pricing'
-import Privacy from './pages/Privacy'
-import LotCalculator from './pages/LotCalculator'
 import { getSupabase } from './lib/supabase'
 import { exitDemoPreview } from './lib/demo'
 import { trackEvent } from './lib/analytics'
@@ -127,6 +128,7 @@ function Shell() {
       <main className="main">
         <DataProvider>
           <BillingProvider>
+            <Suspense fallback={<div className="page-loading">Loading…</div>}>
             <Routes>
               <Route path="/" element={<Dashboard />} />
               <Route path="/input" element={<InputForm />} />
@@ -147,6 +149,7 @@ function Shell() {
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<Dashboard />} />
             </Routes>
+            </Suspense>
           </BillingProvider>
         </DataProvider>
       </main>
@@ -160,6 +163,7 @@ function AppRoutes() {
   const { recovery, clearRecovery } = useAuth()
   if (recovery) return <SetPassword onDone={clearRecovery} />
   return (
+    <Suspense fallback={<div className="page-loading">Loading…</div>}>
     <Routes>
       {/* Public landing page — no login needed */}
       <Route path="/" element={<Landing />} />
@@ -173,8 +177,9 @@ function AppRoutes() {
       <Route path="/lot-size-calculator" element={<LotCalculator />} />
       {/* The authenticated app */}
       <Route path="/app/*" element={<Shell />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
   )
 }
 

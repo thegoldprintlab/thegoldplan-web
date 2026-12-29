@@ -2489,3 +2489,11 @@ input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
 @media (max-width: 640px) {
   .plan-stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* sasaran sentuh pada skrin sentuh */
+@media (pointer: coarse) {
+  .btn, .btn-sm, .input, .select { min-height: 44px; }
+}
+.notfound-inner { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; }
+
+[data-design='linear'][data-theme='dark'] a:not(.btn) { color: var(--primary-hover); }
