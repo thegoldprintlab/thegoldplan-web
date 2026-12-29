@@ -1,3 +1,4 @@
+import PublicNav from '../components/PublicNav'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -128,28 +129,7 @@ export default function LotCalculator() {
   return (
     <div className="calc-page">
       <div className="calc-head">
-        <nav className="landing-nav calc-nav">
-          <Link className="nav-brand" to="/">
-            <span className="nav-logo" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M12 3 21 12 12 21 3 12 12 3Z" fill="var(--primary)" />
-                <path d="M12 7 16.5 12 12 17 7.5 12 12 7Z" fill="var(--surface)" />
-              </svg>
-            </span>
-            The Gold Plan
-          </Link>
-          <div className="landing-cta">
-            <Link className="btn btn-ghost" to="/">
-              Home
-            </Link>
-            <Link className="btn btn-ghost" to="/pricing">
-              Pricing
-            </Link>
-            <Link className="btn btn-primary" to="/app?demo=1">
-              Try demo
-            </Link>
-          </div>
-        </nav>
+        <PublicNav className="calc-nav" />
 
         <div className="calc-hero">
           <h1>XAUUSD lot size calculator</h1>

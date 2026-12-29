@@ -1,7 +1,11 @@
+import PublicNav from '../components/PublicNav'
+import { useLocation } from 'react-router-dom'
 /** How to use — accessible in-app as a help page, with FAQ + support. */
 export default function HowToUse() {
+  const { pathname } = useLocation()
   return (
     <div className="howto">
+      {!pathname.startsWith('/app') && <PublicNav />}
       <div className="page-head">
         <h1>How To Use The Gold Plan</h1>
         <p className="muted">Your quick guide to logging, analysing &amp; staying disciplined.</p>

@@ -1,3 +1,5 @@
+import PublicNav from '../components/PublicNav'
+import { useLocation } from 'react-router-dom'
 /**
  * Privacy Policy.
  *
@@ -9,10 +11,12 @@
  * Not legal advice. The controller's contact + jurisdiction still need review.
  */
 export default function Privacy() {
+  const { pathname } = useLocation()
   const updated = '16 September 2026'
 
   return (
     <div className="howto">
+      {!pathname.startsWith('/app') && <PublicNav />}
       <div className="page-head">
         <h1>Privacy Policy</h1>
         <p className="muted">Last updated: {updated}</p>

@@ -1,3 +1,4 @@
+import PublicNav from '../components/PublicNav'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -42,31 +43,7 @@ export default function Pricing() {
 
   return (
     <div className="pricing">
-      <nav className="landing-nav">
-        <Link className="nav-brand" to="/">
-          <span className="nav-logo" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M12 3 21 12 12 21 3 12 12 3Z" fill="var(--primary)" />
-              <path d="M12 7 16.5 12 12 17 7.5 12 12 7Z" fill="var(--surface)" />
-            </svg>
-          </span>
-          The Gold Plan
-        </Link>
-        <div className="landing-cta">
-          <Link className="btn btn-ghost" to="/app/sim?demo=1">
-            Simulator
-          </Link>
-          <Link className="btn btn-ghost" to="/lot-size-calculator">
-            Lot calculator
-          </Link>
-          <Link className="btn btn-ghost" to="/app?mode=login">
-            Log in
-          </Link>
-          <Link className="btn btn-primary" to="/app?demo=1">
-            Try demo
-          </Link>
-        </div>
-      </nav>
+      <PublicNav />
       <header className="pricing-hero">
         <h1 className="landing-title">
           Start free. <span className="landing-title-accent">Upgrade when it earns it.</span>
