@@ -102,7 +102,7 @@ export default function Privacy() {
           <p>Only the processors needed to run the service:</p>
           <p>
             <b>Supabase</b>: database and authentication.{' '}
-            <b>Vercel</b>: hosting. <b>Stripe</b>, payments. <b>Google Analytics</b>, usage
+            <b>Vercel</b>: hosting. <b>Stripe</b>: payments. <b>Google Analytics</b>: usage
             statistics. <b>Sentry</b>: error reports.
           </p>
           <p>
@@ -124,7 +124,7 @@ export default function Privacy() {
           <h3>7. Your rights</h3>
           <p>
             You can ask to <b>access</b> your data, <b>correct</b> it, <b>delete</b> it, receive a
-            portable <b>export</b>: or <b>object</b> to processing based on consent. Withdrawing
+            portable <b>export</b>, or <b>object</b> to processing based on consent. Withdrawing
             consent for analytics is available instantly in Cookie settings.
           </p>
           <p>
