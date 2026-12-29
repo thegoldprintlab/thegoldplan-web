@@ -32,29 +32,29 @@ export default function Privacy() {
         <section className="panel">
           <h3>2. What we collect</h3>
           <p>
-            <b>Account data</b> — your email address, and a hashed password. Passwords are never
+            <b>Account data</b>: your email address, and a hashed password. Passwords are never
             stored in plain text.
           </p>
           <p>
-            <b>Trading data you enter</b> — trades, accounts, P&amp;L, notes and tags you log or
+            <b>Trading data you enter</b>: trades, accounts, P&amp;L, notes and tags you log or
             import. This is yours; we store it only so the app can show it back to you.
           </p>
           <p>
-            <b>Billing data</b> — handled by Stripe. We never see or store your card number. We
+            <b>Billing data</b>: handled by Stripe. We never see or store your card number. We
             receive a customer ID and subscription status so we know whether your plan is active.
           </p>
           <p>
-            <b>Technical &amp; analytics data</b> — only if you accept cookies: pages visited, rough
+            <b>Technical &amp; analytics data</b>: only if you accept cookies: pages visited, rough
             location (country/city level), device and browser type, and referral source.
           </p>
           <p>
-            <b>Visitor counts</b> — we also use Vercel Web Analytics to count visits. It sets{' '}
+            <b>Visitor counts</b>: we also use Vercel Web Analytics to count visits. It sets{' '}
             <b>no cookies</b> and stores nothing on your device, so it runs without a consent
             prompt. It records only the page path, referring site, country and device type, and the
-            data is aggregated — we cannot identify you from it.
+            data is aggregated, we cannot identify you from it.
           </p>
           <p>
-            <b>Error reports</b> — if the app crashes, we send the error message and technical
+            <b>Error reports</b>: if the app crashes, we send the error message and technical
             context to Sentry. We deliberately strip email addresses and IP addresses, and we do not
             record your screen or the contents of your trade table.
           </p>
@@ -63,14 +63,14 @@ export default function Privacy() {
         <section className="panel">
           <h3>3. Why we use it (lawful basis)</h3>
           <p>
-            <b>To provide the service</b> (contract) — your account and trading data exist to run
+            <b>To provide the service</b> (contract), your account and trading data exist to run
             the journal you signed up for.
           </p>
           <p>
-            <b>To take payment</b> (contract) — billing details via Stripe.
+            <b>To take payment</b> (contract), billing details via Stripe.
           </p>
           <p>
-            <b>To fix bugs and understand usage</b> (consent) — analytics and error reporting run
+            <b>To fix bugs and understand usage</b> (consent), analytics and error reporting run
             only with your agreement.
           </p>
           <p>
@@ -101,9 +101,9 @@ export default function Privacy() {
           <h3>5. Who we share it with</h3>
           <p>Only the processors needed to run the service:</p>
           <p>
-            <b>Supabase</b> — database and authentication.{' '}
-            <b>Vercel</b> — hosting. <b>Stripe</b> — payments. <b>Google Analytics</b> — usage
-            statistics. <b>Sentry</b> — error reports.
+            <b>Supabase</b>: database and authentication.{' '}
+            <b>Vercel</b>: hosting. <b>Stripe</b>, payments. <b>Google Analytics</b>, usage
+            statistics. <b>Sentry</b>: error reports.
           </p>
           <p>
             Some of these operate outside Malaysia, including in the United States and the EU, so
@@ -124,7 +124,7 @@ export default function Privacy() {
           <h3>7. Your rights</h3>
           <p>
             You can ask to <b>access</b> your data, <b>correct</b> it, <b>delete</b> it, receive a
-            portable <b>export</b>, or <b>object</b> to processing based on consent. Withdrawing
+            portable <b>export</b>: or <b>object</b> to processing based on consent. Withdrawing
             consent for analytics is available instantly in Cookie settings.
           </p>
           <p>

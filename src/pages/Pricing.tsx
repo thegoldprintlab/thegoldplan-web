@@ -72,7 +72,7 @@ export default function Pricing() {
           Start free. <span className="landing-title-accent">Upgrade when it earns it.</span>
         </h1>
         <p className="landing-sub">
-          Log your first 25 trades and replay the latest XAUUSD M1 month free — no card required.
+          Log your first 25 trades and replay the latest XAUUSD M1 month free, no card required.
           Upgrade anytime to unlock all 4 years of replay history, MT5 bulk import, and unlimited trades.
         </p>
       </header>
@@ -152,7 +152,7 @@ export default function Pricing() {
         </p>
         {billing.enabled && billing.active && (
           <p className="form-ok" style={{ textAlign: 'center' }}>
-            You're on an active plan — thank you.
+            You're on an active plan, thank you.
           </p>
         )}
         <p className="muted" style={{ fontSize: '0.82rem', textAlign: 'center' }}>

@@ -35,9 +35,9 @@ export default function LotCalculator() {
   // A public tool page needs its own title/description or Google indexes it as
   // the homepage. Restore the originals on unmount so other routes are unaffected.
   useEffect(() => {
-    const title = 'XAUUSD Lot Size Calculator — Free Risk-Based Sizing Tool'
+    const title = 'XAUUSD Lot Size Calculator: Free Risk-Based Sizing Tool'
     const desc =
-      'Free XAUUSD lot size calculator. Enter your balance, risk percentage and stop distance to get the exact lot size for gold — rounded down so risk stays inside the plan.'
+      'Free XAUUSD lot size calculator. Enter your balance, risk percentage and stop distance to get the exact lot size for gold, rounded down so risk stays inside the plan.'
     const prevTitle = document.title
     const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     const prevDesc = meta?.getAttribute('content') ?? null
@@ -57,7 +57,7 @@ export default function LotCalculator() {
           name: 'Is a pip on gold 0.01 or 0.10?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Brokers disagree and both labels are in use. This calculator treats 1 pip as a $0.10 price move, the common convention. If your broker calls a $0.01 move a pip, enter the stop distance as a price move instead — the lot size is identical because sizing only uses the price distance.',
+            text: 'Brokers disagree and both labels are in use. This calculator treats 1 pip as a $0.10 price move, the common convention. If your broker calls a $0.01 move a pip, enter the stop distance as a price move instead, the lot size is identical because sizing only uses the price distance.',
           },
         },
         {
@@ -65,7 +65,7 @@ export default function LotCalculator() {
           name: 'What lot size should I use on a $500 account?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'At 1% risk on a $500 account the budget is $5. With a 30-pip stop that is 0.01 lots, the broker minimum. Any stop wider than about 50 pips cannot be traded at 1% risk on a standard account — that calls for a larger account or a tighter setup, not more risk.',
+            text: 'At 1% risk on a $500 account the budget is $5. With a 30-pip stop that is 0.01 lots, the broker minimum. Any stop wider than about 50 pips cannot be traded at 1% risk on a standard account, that calls for a larger account or a tighter setup, not more risk.',
           },
         },
         {
@@ -155,7 +155,7 @@ export default function LotCalculator() {
           <h1>XAUUSD lot size calculator</h1>
           <p className="landing-sub">
             Decide your stop and your risk first. The lot size is the answer, not the starting point.
-            Everything below runs in your browser — nothing is sent anywhere.
+            Everything below runs in your browser, nothing is sent anywhere.
           </p>
         </div>
       </div>
@@ -362,20 +362,20 @@ export default function LotCalculator() {
             </div>
             <div className="calc-row">
               <span>Full losses to zero</span>
-              <b>{result.lossesToBlow > 0 ? `${result.lossesToBlow} in a row` : '—'}</b>
+              <b>{result.lossesToBlow > 0 ? `${result.lossesToBlow} in a row` : '-'}</b>
             </div>
           </div>
 
           <div className="calc-note">
             Rounded <b>down</b> to {MIN_LOT} so the position never exceeds your risk budget. Excludes spread,
-            commission and slippage — confirm the final figure in your broker's terminal.
+            commission and slippage, confirm the final figure in your broker's terminal.
           </div>
 
           <div className="calc-cta">
             <h3>Now log it properly</h3>
             <p>
               A lot size is one decision. The Gold Plan records the trade, the setup and the emotion behind
-              it — then shows you which of the three is costing you money.
+              it, then shows you which of the three is costing you money.
             </p>
             <div className="calc-cta-actions">
               <Link className="btn btn-primary" to="/app?demo=1">
@@ -402,7 +402,7 @@ export default function LotCalculator() {
         <p>
           A $1,000 account risking 1% has a $10 budget. With a 30-pip stop (a $3.00 price distance), the
           calculation is 10 ÷ (3 × 100) = 0.033 lots. Rounded down to the broker step, that is{' '}
-          <b>0.03 lots</b> — and the real risk is $9, not $10.
+          <b>0.03 lots</b>, and the real risk is $9, not $10.
         </p>
 
         <h2>Why the lot is rounded down, never up</h2>
@@ -414,7 +414,7 @@ export default function LotCalculator() {
 
         <h2>Why risk first, lot second</h2>
         <p>
-          Most traders pick a lot size out of habit — 0.10, or whatever they used last time — then place the
+          Most traders pick a lot size out of habit, 0.10, or whatever they used last time, then place the
           stop wherever the chart allows. That reverses the only part of the trade they actually control. On a
           $1,000 account, a 0.10 lot with a 30-pip stop risks $30: three times the intended budget, and three
           full losses in a row is 9% of the account gone.
@@ -443,26 +443,26 @@ export default function LotCalculator() {
         <p>
           Brokers disagree, and both labels are in use. This calculator treats 1 pip as a $0.10 price move,
           which is the common convention. If your broker calls a $0.01 move a pip, set the unit to{' '}
-          <b>Price ($)</b> and enter the distance directly — the result is identical because sizing only ever
+          <b>Price ($)</b> and enter the distance directly, the result is identical because sizing only ever
           uses the price distance.
         </p>
         <h3>What lot size should I use on a $500 account?</h3>
         <p>
-          At 1% risk that is a $5 budget. With a 30-pip stop the answer is 0.01 lots — the minimum. On a $500
+          At 1% risk that is a $5 budget. With a 30-pip stop the answer is 0.01 lots, the minimum. On a $500
           account, any stop wider than about 50 pips cannot be traded at 1% risk with a standard account. That
           is a signal to widen the account or tighten the setup, not to raise the risk.
         </p>
         <h3>Does leverage change the lot size?</h3>
         <p>
           No. Leverage changes the margin your broker locks, not the money you lose when the stop is hit. It
-          only matters for whether the position fits in free margin — which is why it sits under Advanced.
+          only matters for whether the position fits in free margin, which is why it sits under Advanced.
         </p>
 
         <div className="calc-cta calc-cta-bottom">
           <h3>The calculator sizes one trade. The journal fixes the pattern.</h3>
           <p>
             Log the trade, the setup and your state of mind. The Gold Plan shows you which sessions and
-            emotions are quietly costing you — before the account pays for it.
+            emotions are quietly costing you, before the account pays for it.
           </p>
           <div className="calc-cta-actions">
             <Link className="btn btn-primary" to="/app?demo=1">
@@ -477,7 +477,7 @@ export default function LotCalculator() {
 
       <footer className="landing-footer">
         <span className="nav-brand">The Gold Plan</span>
-        <span className="landing-footer-note">thegoldplan.my — built for deliberate XAUUSD trading.</span>
+        <span className="landing-footer-note">thegoldplan.my, built for deliberate XAUUSD trading.</span>
         <span className="landing-footer-note">
           <Link to="/">Home</Link> · <Link to="/privacy">Privacy</Link>
         </span>
